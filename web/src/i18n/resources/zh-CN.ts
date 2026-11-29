@@ -1,6 +1,6 @@
 const zhCN = {
   app: {
-    title: 'Pyramid Notes',
+    title: 'Arborweft',
   },
   common: {
     cancel: '取消',
@@ -172,7 +172,6 @@ const zhCN = {
       hint: '回收站中的条目超过该天数将被彻底删除',
     },
     version: '应用版本',
-    autoUpdate: '自动更新',
     help: '帮助',
     documentation: '使用说明',
     shortcuts: '快捷键',
@@ -368,7 +367,7 @@ const zhCN = {
     timeout: '目标元素加载超时，请重试或跳过此步骤。',
     steps: {
       contextMenu: {
-        intro: '欢迎使用 Pyramid Notes！教程将从节点右键菜单开始。',
+        intro: '欢迎使用 Arborweft！教程将从节点右键菜单开始。',
         create: '“创建节点”会在当前节点下创建新的子节点。',
         rename: '“修改节点”用于修改当前节点名称。',
         delete: '“删除节点”会删除当前节点，并在有子节点时询问处理方式。',
@@ -383,13 +382,13 @@ const zhCN = {
       exitEditor: '按 Escape 退出编辑器并返回思维导图。',
       openSettings: '节点操作演示完成，继续前往设置页面。',
       changeDirectory: '点击“修改”可以选择新的数据存储目录。',
-      changeDirectoryAction: '请选择一个文件夹保存 Pyramid Notes 数据。',
+      changeDirectoryAction: '请选择一个文件夹保存 Arborweft 数据。',
     },
   },
   nativeMenu: {
-    app: 'Pyramid Notes',
-    about: '关于 Pyramid Notes',
-    quit: '退出 Pyramid Notes',
+    app: 'Arborweft',
+    about: '关于 Arborweft',
+    quit: '退出 Arborweft',
     edit: '编辑',
     undo: '撤销',
     redo: '重做',

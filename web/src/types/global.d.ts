@@ -3,7 +3,6 @@ declare module "*.css";
 interface PyramidSettings {
   theme?: string;
   storagePath?: string;
-  autoUpdate?: boolean;
   language?: "system" | "zh-CN" | "en";
   shortcuts?: Record<string, Record<string, string>>;
   tutorialVersion?: string;

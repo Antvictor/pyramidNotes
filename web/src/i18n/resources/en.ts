@@ -1,6 +1,6 @@
 const en = {
   app: {
-    title: 'Pyramid Notes',
+    title: 'Arborweft',
   },
   common: {
     cancel: 'Cancel',
@@ -133,7 +133,7 @@ const en = {
     },
     permission: {
       title: 'Permission required',
-      description: 'Pyramid Notes cannot access the storage folder. Grant access or choose another folder.',
+      description: 'Arborweft cannot access the storage folder. Grant access or choose another folder.',
       errorDetails: 'Error details: {{error}}',
       reselectFolder: 'Choose another folder',
       openingSettings: 'Opening…',
@@ -172,7 +172,6 @@ const en = {
       hint: 'Trash items older than this many days will be permanently deleted',
     },
     version: 'Application version',
-    autoUpdate: 'Automatic updates',
     help: 'Help',
     documentation: 'Documentation',
     shortcuts: 'Keyboard shortcuts',
@@ -368,7 +367,7 @@ const en = {
     timeout: 'The target took too long to load. Retry or skip this step.',
     steps: {
       contextMenu: {
-        intro: 'Welcome to Pyramid Notes. This tutorial starts with the node context menu.',
+        intro: 'Welcome to Arborweft. This tutorial starts with the node context menu.',
         create: 'Create node adds a child under the selected node.',
         rename: 'Rename node changes the current node title.',
         delete: 'Delete node removes the current node and asks how to handle children.',
@@ -383,13 +382,13 @@ const en = {
       exitEditor: 'Press Escape to leave the editor and return to the mind map.',
       openSettings: 'The node walkthrough is complete. Continue to Settings.',
       changeDirectory: 'Choose Change to select a different data storage directory.',
-      changeDirectoryAction: 'Select a folder for Pyramid Notes data.',
+      changeDirectoryAction: 'Select a folder for Arborweft data.',
     },
   },
   nativeMenu: {
-    app: 'Pyramid Notes',
-    about: 'About Pyramid Notes',
-    quit: 'Quit Pyramid Notes',
+    app: 'Arborweft',
+    about: 'About Arborweft',
+    quit: 'Quit Arborweft',
     edit: 'Edit',
     undo: 'Undo',
     redo: 'Redo',

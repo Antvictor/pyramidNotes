@@ -24,12 +24,12 @@ const rootMedia = {
   zh: {
     title: '中文界面',
     src: 'assets/product-media/zh/zh-tree-overview-desktop.png',
-    alt: 'Pyramid Notes 树状界面截图',
+    alt: 'Arborweft 树状界面截图',
   },
   en: {
     title: 'English interface',
     src: 'assets/product-media/en/en-tree-overview-desktop.png',
-    alt: 'Pyramid Notes tree view screenshot',
+    alt: 'Arborweft tree view screenshot',
   },
 }
 
@@ -40,7 +40,7 @@ const localeMedia = {
       title: 'The tree stays visible while the note body opens as full Markdown',
       caption: 'The interface keeps structure on one side and long-form note writing on the other, so you do not lose context while expanding a topic.',
       src: 'assets/product-media/en/en-editor-open-note-desktop.png',
-      alt: 'Pyramid Notes editor screenshot',
+      alt: 'Arborweft editor screenshot',
     },
     demoSteps: [
       {
@@ -99,7 +99,7 @@ const localeMedia = {
       title: '树状结构保持可见，节点正文在旁边完整展开',
       caption: '界面把结构和正文放在同一个工作区里：一侧保持知识层级，一侧展开 Markdown 正文，写内容时不会丢掉上下文。',
       src: 'assets/product-media/zh/zh-editor-open-note-desktop.png',
-      alt: 'Pyramid Notes 编辑器截图',
+      alt: 'Arborweft 编辑器截图',
     },
     demoSteps: [
       {
@@ -170,7 +170,7 @@ const englishScenarioSteps = [
   {
     kicker: 'Scenario 03',
     title: 'Technical knowledge bases that need browsing and retrieval',
-    body: 'If you need both a stable topic map and fast text lookup, Pyramid Notes fits better than a folder pile or a giant single document. You can browse first, search second, and still keep the same system.',
+    body: 'If you need both a stable topic map and fast text lookup, Arborweft fits better than a folder pile or a giant single document. You can browse first, search second, and still keep the same system.',
     accent: 'Searchable knowledge systems',
   },
 ]
@@ -198,10 +198,10 @@ const chineseScenarioSteps = [
 
 export const siteContent = {
   root: {
-    productName: 'Pyramid Notes',
+    productName: 'Arborweft',
     headline: 'Build knowledge as a tree, not a pile of files.',
     intro:
-      'Pyramid Notes is a local-first knowledge management tool for people who want their notes, research, and long-term material to grow into a durable knowledge system.',
+      'Arborweft is a local-first knowledge management tool for people who want their notes, research, and long-term material to grow into a durable knowledge system.',
     recommendationIntro: {
       zh: '根据你的浏览器语言，推荐先进入中文页面。',
       en: 'Based on your browser language, the English page is the better starting point.',
@@ -223,13 +223,13 @@ export const siteContent = {
   en: {
     languageCode: 'en',
     languageName: 'English',
-    productName: 'Pyramid Notes',
+    productName: 'Arborweft',
     brandTagline: 'Local-first knowledge management for long-term thinking',
     alphaBadge: 'Early Access',
     headline:
       'Let knowledge grow like thinking, not pile up like files.',
     intro:
-      'Notes keep accumulating, but they do not automatically become a system. Pyramid Notes is a local-first knowledge management tool that helps you organize ideas, research, and study material into an evolving tree structure.',
+      'Notes keep accumulating, but they do not automatically become a system. Arborweft is a local-first knowledge management tool that helps you organize ideas, research, and study material into an evolving tree structure.',
     alphaCopy:
       'The tree holds the knowledge structure itself, while each node opens as a full Markdown document. It is built for long-term learning, technical accumulation, and research that keeps branching over time.',
     primaryCtaIdle: 'Checking latest release',
@@ -247,7 +247,7 @@ export const siteContent = {
     unavailableLabel: 'unavailable',
     prereleaseLabel: 'Early Access',
     whySection: {
-      title: 'Why Pyramid Notes exists',
+      title: 'Why Arborweft exists',
       intro: 'Many note tools make recording easier, but they do not solve what happens after months of accumulation.',
       points: [
         {
@@ -258,7 +258,7 @@ export const siteContent = {
         {
           kicker: 'Response',
           title: 'Start with structure, then fill in the content',
-          body: 'Pyramid Notes treats the tree as the knowledge system itself. Content still matters, but it lives inside a stable topic map instead of becoming a disconnected pile.',
+          body: 'Arborweft treats the tree as the knowledge system itself. Content still matters, but it lives inside a stable topic map instead of becoming a disconnected pile.',
         },
       ],
     },
@@ -292,13 +292,13 @@ export const siteContent = {
     demoSectionIntro: 'The interface keeps the structure visible while you browse, search, edit, and reorganize real material in the desktop app.',
     workflowSectionTitle: 'Interface tour',
     scenarioSectionTitle: 'Built for long-term knowledge work',
-    scenarioSectionIntro: 'Pyramid Notes is not trying to replace every note app. It fits when your material needs a structure that can keep evolving over time.',
+    scenarioSectionIntro: 'Arborweft is not trying to replace every note app. It fits when your material needs a structure that can keep evolving over time.',
     audienceSectionTitle: 'Suitable workflows',
     audienceSectionIntro: 'Use it when structure and long-form content both matter. Avoid it when the job is mainly quick capture, cloud collaboration, or very lightweight note browsing.',
     fitTitle: 'Works well for',
     nonFitTitle: 'Less suitable for',
     downloadSectionTitle: 'Start building your knowledge system',
-    downloadSectionIntro: 'This Early Access release is for people who want to try Pyramid Notes in real work and see whether a structure-first local workflow fits their material.',
+    downloadSectionIntro: 'This Early Access release is for people who want to try Arborweft in real work and see whether a structure-first local workflow fits their material.',
     fitPoints: [
       'Course notes, language learning, or certification prep that naturally form chapters and subtopics.',
       'Research threads that keep branching into questions, references, and side investigations.',
@@ -317,11 +317,11 @@ export const siteContent = {
     ],
     storySection: {
       title: 'Why I built it',
-      intro: 'Pyramid Notes started as a way to solve a personal knowledge problem rather than to become a general-purpose note platform.',
+      intro: 'Arborweft started as a way to solve a personal knowledge problem rather than to become a general-purpose note platform.',
       paragraphs: [
         'As study and work material kept accumulating, normal folders stopped expressing the relationships between topics. Links alone were useful, but they still did not provide a stable structure.',
         'So I started building a different model: use a tree to keep knowledge relationships visible, and use Markdown inside each node to hold the actual content.',
-        'Pyramid Notes is not meant to replace every note tool. It exists for people who want a local-first way to build and maintain a long-term knowledge system.',
+        'Arborweft is not meant to replace every note tool. It exists for people who want a local-first way to build and maintain a long-term knowledge system.',
       ],
     },
     installTitle: 'Install notes',
@@ -338,12 +338,12 @@ export const siteContent = {
   zh: {
     languageCode: 'zh',
     languageName: '简体中文',
-    productName: 'Pyramid Notes',
+    productName: 'Arborweft',
     brandTagline: '面向长期知识积累的本地优先知识管理工具',
     alphaBadge: '抢先体验版',
     headline: '让知识像思维一样生长，而不是堆成一堆文件。',
     intro:
-      '笔记会越来越多，但不会自动变成体系。Pyramid Notes 是一个本地优先的知识管理工具，帮助你把零散的想法、学习笔记和长期积累的资料整理成可以持续生长的树状知识结构。',
+      '笔记会越来越多，但不会自动变成体系。Arborweft 是一个本地优先的知识管理工具，帮助你把零散的想法、学习笔记和长期积累的资料整理成可以持续生长的树状知识结构。',
     alphaCopy:
       '树状结构负责承载知识体系本身，每个节点再展开为完整 Markdown 正文。它更适合长期学习、技术积累、研究整理，以及那些会不断分叉、不断重构的主题。',
     primaryCtaIdle: '正在检查最新版本',
@@ -361,7 +361,7 @@ export const siteContent = {
     unavailableLabel: '暂不可用',
     prereleaseLabel: '抢先体验版',
     whySection: {
-      title: '为什么需要 Pyramid Notes？',
+      title: '为什么需要 Arborweft？',
       intro: '很多笔记工具解决的是“记录”，但没有解决“长期组织”。',
       points: [
         {
@@ -372,7 +372,7 @@ export const siteContent = {
         {
           kicker: '选择',
           title: '先建立知识结构，再填充具体内容',
-          body: 'Pyramid Notes 不是先堆文件再靠回忆整理，而是先让知识拥有位置，再让 Markdown 正文承载表达，让内容之间保持稳定关联。',
+          body: 'Arborweft 不是先堆文件再靠回忆整理，而是先让知识拥有位置，再让 Markdown 正文承载表达，让内容之间保持稳定关联。',
         },
       ],
     },
@@ -412,7 +412,7 @@ export const siteContent = {
     fitTitle: '适合用于',
     nonFitTitle: '暂时不太适合',
     downloadSectionTitle: '开始构建你的知识体系',
-    downloadSectionIntro: '当前版本是持续演化中的抢先体验版，适合想在真实学习、研究或技术整理中先试用 Pyramid Notes 的用户。',
+    downloadSectionIntro: '当前版本是持续演化中的抢先体验版，适合想在真实学习、研究或技术整理中先试用 Arborweft 的用户。',
     fitPoints: [
       '课程笔记、语言学习、考试整理，这类天然有章节和子主题的内容。',
       '研究整理、论文线索、问题分叉，这类会不断长出子问题和参考材料的主题。',
@@ -430,12 +430,12 @@ export const siteContent = {
       '本地文件系统读写权限，用于存放 Markdown 笔记',
     ],
     storySection: {
-      title: '为什么创造 Pyramid Notes？',
+      title: '为什么创造 Arborweft？',
       intro: '这个项目最初只是为了解决自己的问题，而不是为了做一个面向所有人的笔记平台。',
       paragraphs: [
         '随着学习和工作积累，笔记越来越多。传统文件夹很难表达知识之间的关系，单纯依赖链接也无法提供稳定结构。',
         '所以我尝试设计另一种方式：用树保存知识关系，用 Markdown 保存每个节点里的具体内容。',
-        'Pyramid Notes 不是为了替代所有笔记工具，而是为那些想建立长期知识体系的人提供一个本地优先的选择。',
+        'Arborweft 不是为了替代所有笔记工具，而是为那些想建立长期知识体系的人提供一个本地优先的选择。',
       ],
     },
     installTitle: '安装提示',

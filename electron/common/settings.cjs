@@ -7,8 +7,7 @@ const fsPromises = require('fs').promises;
 
 const DEFAULT_SETTINGS = {
   theme: 'system',
-  storagePath: path.join(app.getPath('documents'), 'pyramidNotes'),
-  autoUpdate: true,
+  storagePath: path.join(app.getPath('documents'), 'Arborweft'),
   language: 'system',
   shortcuts: {
     node: {
@@ -106,7 +105,7 @@ async function saveSettings(settings) {
 }
 
 function getCachedSettings() {
-  return cachedSettings;
+  return cachedSettings || DEFAULT_SETTINGS;
 }
 
 function setCachedSettings(settings) {

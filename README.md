@@ -1,4 +1,4 @@
-# Pyramid Notes
+# Arborweft
 
 [English](#english) | [中文](#chinese)
 
@@ -6,7 +6,7 @@
 
 <a id="english"></a>
 
-## Pyramid Notes
+## Arborweft
 
 A mind-map note-taking tool that combines structured outlining with Markdown editing. Build your knowledge system visually — each node in the tree is a full Markdown document.
 
@@ -82,7 +82,7 @@ Link to other nodes directly in the editor:
 
 <a id="chinese"></a>
 
-## Pyramid Notes（金字塔笔记）
+## Arborweft（金字塔笔记）
 
 一款将思维导图与 Markdown 编辑融为一体的笔记工具。树状结构从上到下展开，每个节点点进去就是一篇 Markdown——让知识从一个根开始，自然生长成体系。
 

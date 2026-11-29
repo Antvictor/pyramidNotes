@@ -1,14 +1,14 @@
 {
-  "name": "pyramid-notes",
+  "name": "arborweft",
   "private": true,
   "version": "1.0.0-alpha.33",
-  "description": "Pyramid Notes - Mind Map Note Taking",
+  "description": "Arborweft - Tree-structured Markdown notes",
   "author": "AntVictor",
   "type": "commonjs",
   "main": "main.cjs",
   "build": {
-    "appId": "com.antvictor.pyramid-notes",
-    "productName": "Pyramid Notes",
+    "appId": "com.antvictor.arborweft",
+    "productName": "Arborweft",
     "directories": {
       "output": "../release",
       "buildResources": "build"

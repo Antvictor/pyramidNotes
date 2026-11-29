@@ -4,6 +4,7 @@ import ShortcutsModal from "./ShortcutsModal";
 import HelpModal from "./HelpModal";
 import Paywall from "../paywall/Paywall";
 import { useLicense } from "../../contexts/LicenseContext";
+import { MONETIZATION_ENABLED } from "../../config/features";
 import { useTranslation } from "react-i18next";
 import NumberField from "../../components/ui/number-field";
 import { usePlugins } from "@/core/plugins/PluginProvider";
@@ -17,7 +18,6 @@ const Settings = () => {
   const [settings, setSettings] = useState({
     theme: "system",
     storagePath: "",
-    autoUpdate: true,
     language: "system",
     systemFontSize: 16,
     noteFontSize: 16,
@@ -82,11 +82,6 @@ const Settings = () => {
       setSettings((prev) => ({ ...prev, storagePath: dir }));
       await window.api.saveSettings({ storagePath: dir });
     }
-  };
-
-  const handleAutoUpdateChange = async (checked) => {
-    setSettings((prev) => ({ ...prev, autoUpdate: checked }));
-    await window.api.saveSettings({ autoUpdate: checked });
   };
 
   const handleLanguageChange = async (value) => {
@@ -746,45 +741,46 @@ const Settings = () => {
           )}
         </div>
 
-        {/* License Section */}
-        <div style={sectionStyle}>
-          <h3 style={{ marginBottom: 12 }}>{t("settings.license.sectionTitle")}</h3>
+        {MONETIZATION_ENABLED && (
+          <div style={sectionStyle}>
+            <h3 style={{ marginBottom: 12 }}>{t("settings.license.sectionTitle")}</h3>
 
-          <div style={{ ...rowStyle, borderBottom: "none" }}>
-            <span style={labelStyle}>{t("settings.license.status")}</span>
-            <div style={{ ...controlStyle, flexDirection: "column", alignItems: "flex-end" }}>
-              <span style={{
-                fontSize: 14,
-                fontWeight: 600,
-                color: licenseState === 'permanent' ? 'var(--link-color)' : 'var(--text-primary)',
-              }}>
-                {getLicenseLabel()}
-              </span>
-              {canPurchase && (
-                <button
-                  onClick={() => setPaywallOpen(true)}
-                  style={{
-                    marginTop: 8,
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 6,
-                    padding: "8px 16px",
-                    borderRadius: 6,
-                    border: "1px solid var(--border)",
-                    background: "var(--primary)",
-                    color: "var(--primary-foreground)",
-                    cursor: "pointer",
-                    fontSize: 14,
-                    fontWeight: 500,
-                  }}
-                >
-                  <Crown size={16} />
-                  {t("settings.license.purchase")}
-                </button>
-              )}
+            <div style={{ ...rowStyle, borderBottom: "none" }}>
+              <span style={labelStyle}>{t("settings.license.status")}</span>
+              <div style={{ ...controlStyle, flexDirection: "column", alignItems: "flex-end" }}>
+                <span style={{
+                  fontSize: 14,
+                  fontWeight: 600,
+                  color: licenseState === 'permanent' ? 'var(--link-color)' : 'var(--text-primary)',
+                }}>
+                  {getLicenseLabel()}
+                </span>
+                {canPurchase && (
+                  <button
+                    onClick={() => setPaywallOpen(true)}
+                    style={{
+                      marginTop: 8,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 6,
+                      padding: "8px 16px",
+                      borderRadius: 6,
+                      border: "1px solid var(--border)",
+                      background: "var(--primary)",
+                      color: "var(--primary-foreground)",
+                      cursor: "pointer",
+                      fontSize: 14,
+                      fontWeight: 500,
+                    }}
+                  >
+                    <Crown size={16} />
+                    {t("settings.license.purchase")}
+                  </button>
+                )}
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Other Section */}
         <div style={sectionStyle}>
@@ -795,39 +791,6 @@ const Settings = () => {
             <span style={{ color: "var(--text-secondary)", fontSize: 13 }}>
               {version}
             </span>
-          </div>
-
-          <div style={rowStyle}>
-            <span style={labelStyle}>{t("settings.autoUpdate")}</span>
-            <button
-              onClick={() => handleAutoUpdateChange(!settings.autoUpdate)}
-              style={{
-                width: 40,
-                height: 22,
-                borderRadius: 11,
-                background: settings.autoUpdate
-                  ? "var(--link-color)"
-                  : "var(--border)",
-                border: "none",
-                cursor: "pointer",
-                position: "relative",
-                transition: "background 0.2s",
-              }}
-            >
-              <span
-                style={{
-                  display: "block",
-                  width: 18,
-                  height: 18,
-                  borderRadius: "50%",
-                  background: "white",
-                  position: "absolute",
-                  top: 2,
-                  left: settings.autoUpdate ? 20 : 2,
-                  transition: "left 0.2s",
-                }}
-              />
-            </button>
           </div>
 
           <div style={rowStyle}>
@@ -952,8 +915,7 @@ const Settings = () => {
           onOpenChange={setHelpModalOpen}
         />
 
-        {/* Paywall Modal */}
-        {paywallOpen && (
+        {MONETIZATION_ENABLED && paywallOpen && (
           <div
             onClick={(e) => {
               if (e.target === e.currentTarget) setPaywallOpen(false);

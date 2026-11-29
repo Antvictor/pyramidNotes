@@ -13,7 +13,7 @@ function getDataPath() {
   if (settings && settings.storagePath) {
     return settings.storagePath;
   }
-  return path.join(app.getPath('documents'), 'pyramidNotes');
+  return path.join(app.getPath('documents'), 'Arborweft');
 }
 
 function getPath(type = "userData") {

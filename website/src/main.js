@@ -32,9 +32,9 @@ function renderLanguageSwitch(activeKey) {
 function renderBrandTagline(content) {
   return `
     <div class="brand">
-      <div class="brand-mark">PN</div>
+      <div class="brand-mark">AW</div>
       <div class="brand-copy">
-        <h1>Pyramid Notes</h1>
+        <h1>Arborweft</h1>
         <p>${content.brandTagline}</p>
       </div>
     </div>

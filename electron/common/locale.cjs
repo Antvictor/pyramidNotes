@@ -27,9 +27,9 @@ function resolveLanguage(preference, systemLanguages = []) {
 
 const MENU_LABELS = {
   en: {
-    app: 'Pyramid Notes',
-    about: 'About Pyramid Notes',
-    quit: 'Quit Pyramid Notes',
+    app: 'Arborweft',
+    about: 'About Arborweft',
+    quit: 'Quit Arborweft',
     edit: 'Edit',
     undo: 'Undo',
     redo: 'Redo',
@@ -49,9 +49,9 @@ const MENU_LABELS = {
     close: 'Close',
   },
   'zh-CN': {
-    app: 'Pyramid Notes',
-    about: '关于 Pyramid Notes',
-    quit: '退出 Pyramid Notes',
+    app: 'Arborweft',
+    about: '关于 Arborweft',
+    quit: '退出 Arborweft',
     edit: '编辑',
     undo: '撤销',
     redo: '重做',
@@ -145,7 +145,7 @@ function applyApplicationMenu(preference) {
 }
 
 function getWindowTitle() {
-  return 'Pyramid Notes'
+  return 'Arborweft'
 }
 
 module.exports = {

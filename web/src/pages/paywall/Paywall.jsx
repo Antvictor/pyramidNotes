@@ -98,12 +98,12 @@ const Paywall = ({ onClose, compact = false }) => {
 
   const getTitle = () => {
     if (licenseState === 'expired') {
-      return 'Pyramid Notes 已到期';
+      return 'Arborweft 已到期';
     }
     if (licenseState === 'trial' && trialDaysLeft !== null) {
       return `试用期还剩 ${trialDaysLeft} 天`;
     }
-    return 'Pyramid Notes';
+    return 'Arborweft';
   };
 
   const getSubtitle = () => {

@@ -4,17 +4,17 @@ import Sidebar from "./pages/Sidebar";
 import Settings from "./pages/settings/Settings";
 import MindMap from "./pages/MindMap";
 import Node from "./pages/note/Node"
-import Paywall from "./pages/paywall/Paywall";
 import Trash from "./pages/trash/Trash";
 import { SelectedNodeProvider } from "./contexts/SelectedNodeContext";
-import { LicenseProvider, useLicense } from "./contexts/LicenseContext";
 import { PluginProvider } from "./core/plugins/PluginProvider";
+import { MONETIZATION_ENABLED } from "./config/features";
+import Paywall from "./pages/paywall/Paywall";
+import { LicenseProvider, useLicense } from "./contexts/LicenseContext";
 import TutorialController from "./components/tutorial/TutorialController";
 import { initializeI18n } from "./i18n";
 import { isOverlayEscClaimed } from "./components/ui/overlayEsc";
 
 function AppContent() {
-  const { licenseState } = useLicense();
   const [selectedNode, setSelectedNode] = useState(null);
   const [shortcuts, setShortcuts] = useState(null);
 
@@ -58,26 +58,6 @@ function AppContent() {
     setSelectedNode(null);
   }, []);
 
-  // Loading screen while license state is being determined
-  if (licenseState === null) {
-    return (
-      <div style={{
-        height: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        color: "var(--text-primary)",
-      }}>
-        加载中...
-      </div>
-    );
-  }
-
-  // Expired state: only show paywall, no sidebar or routes
-  if (licenseState === 'expired') {
-    return <Paywall />;
-  }
-
   // Provide shortcuts context value
   const contextValue = {
     selectedNode,
@@ -113,7 +93,7 @@ function AppContent() {
               <Route path="/settings" element={<Settings shortcuts={shortcuts} />} />
               <Route path="/note/:id/:name" element={<Node shortcuts={shortcuts} />} />
               <Route path="/trash" element={<Trash />} />
-              <Route path="/paywall" element={<Paywall />} />
+              {MONETIZATION_ENABLED && <Route path="/paywall" element={<Paywall />} />}
             </Routes>
           </TutorialController>
         </div>
@@ -162,14 +142,44 @@ function MindMapWrapper({ selectedNode, setSelectedNode, clearSelectedNode, shor
   );
 }
 
+// 付费/会员门控：仅当 MONETIZATION_ENABLED 时挂载（见 config/features.js）。
+// 关闭时 App 直接渲染，不做 loading / expired 拦截。
+function LicenseGate({ children }) {
+  const { licenseState } = useLicense();
+  if (licenseState === null) {
+    return (
+      <div style={{
+        height: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        color: "var(--text-primary)",
+      }}>
+        加载中...
+      </div>
+    );
+  }
+  if (licenseState === 'expired') {
+    return <Paywall />;
+  }
+  return children;
+}
+
 function App() {
+  const content = (
+    <PluginProvider>
+      <AppContent />
+    </PluginProvider>
+  );
   return (
     <Router>
-      <LicenseProvider>
-        <PluginProvider>
-          <AppContent />
-        </PluginProvider>
-      </LicenseProvider>
+      {MONETIZATION_ENABLED ? (
+        <LicenseProvider>
+          <LicenseGate>{content}</LicenseGate>
+        </LicenseProvider>
+      ) : (
+        content
+      )}
     </Router>
   );
 }
