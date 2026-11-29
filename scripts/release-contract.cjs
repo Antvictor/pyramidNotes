@@ -18,8 +18,9 @@ const TARGET_ORDER = [
 const DEFAULT_REPOSITORY = 'Antvictor/pyramidNotes'
 const SHARED_WINDOWS_INSTALLER = 'windows-shared-installer'
 const VERSION_PATTERN = '\\d+\\.\\d+\\.\\d+(?:-(?:alpha|beta|rc)[0-9A-Za-z.-]*)?'
-const PRODUCT_PATTERN = 'Pyramid[ .]Notes'
-const SETUP_PATTERN = 'Pyramid[ .]Notes[ .]Setup'
+// 兼容改名：旧发布用 "Pyramid Notes"，新发布用 "Arborweft"（productName 无空格）。
+const PRODUCT_PATTERN = '(?:Pyramid[ .]Notes|Arborweft)'
+const SETUP_PATTERN = '(?:Pyramid[ .]Notes|Arborweft)[ .]Setup'
 
 const FILE_PATTERNS = [
   {

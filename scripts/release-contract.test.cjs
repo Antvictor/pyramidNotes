@@ -55,6 +55,14 @@ test('classifyAsset recognizes macOS and Windows artifacts', () => {
   assert.equal(classifyAsset('unexpected-file.zip'), null)
 })
 
+test('classifyAsset recognizes Arborweft artifacts', () => {
+  assert.equal(classifyAsset('Arborweft-1.0.0-arm64.dmg')?.id, 'macos-arm64-dmg')
+  assert.equal(classifyAsset('Arborweft-1.0.0.dmg')?.id, 'macos-x64-dmg')
+  assert.equal(classifyAsset('Arborweft Setup 1.0.0.exe')?.id, 'windows-shared-installer')
+  assert.equal(classifyAsset('Arborweft-1.0.0-win.zip')?.id, 'windows-x64-zip')
+  assert.equal(classifyAsset('Arborweft-1.0.0-ia32-win.zip')?.id, 'windows-ia32-zip')
+})
+
 test('classifyAsset recognizes prerelease file names', () => {
   assert.deepEqual(
     classifyAsset('Pyramid Notes-1.0.0-alpha.dmg'),
@@ -233,4 +241,5 @@ test('isPrereleaseTag detects alpha beta and rc tags', () => {
   assert.equal(isPrereleaseTag('v1.0.0-alpha.1'), true)
   assert.equal(isPrereleaseTag('v1.0.0-beta.2'), true)
   assert.equal(isPrereleaseTag('v1.0.0-rc.1'), true)
+  assert.equal(isPrereleaseTag('v1.0.0-release'), false)
 })

@@ -33,8 +33,9 @@ jobs:
           TAG_VERSION="${{ github.ref_name }}"
           VERSION="${TAG_VERSION#v}"
           CURRENT_VERSION=$(node -p "require('./electron/package.json').version")
-          if [ "$CURRENT_VERSION" = "$VERSION" ]; then
-            echo "electron/package.json already uses version $VERSION"
+          BASE_VERSION="${VERSION%%-*}"
+          if [ "$CURRENT_VERSION" = "$VERSION" ] || [ "$CURRENT_VERSION" = "$BASE_VERSION" ]; then
+            echo "electron/package.json already uses version $CURRENT_VERSION"
           else
             cd electron && npm version "$VERSION" --no-git-tag-version
           fi
