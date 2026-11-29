@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Handle, Position } from '@xyflow/react'
 import { useTranslation } from 'react-i18next'
+import { AlignLeft } from 'lucide-react'
 import { CATEGORY_COLORS } from './categoryColors'
 
 // 卡片 overflow:hidden 且节点处于 ReactFlow transform 之下，
@@ -241,11 +242,11 @@ function NodeCustom({ data }) {
             onMouseEnter={onPreviewEnter}
             onMouseLeave={onPreviewLeave}
             style={{
-              border: 'none', background: 'transparent', cursor: 'help',
-              padding: 0, fontSize: 11, lineHeight: 1, color: 'var(--text-secondary)',
+              border: 'none', background: 'transparent', cursor: 'default',
+              padding: 0, lineHeight: 1, color: 'var(--text-secondary)',
             }}
           >
-            📄
+            <AlignLeft size={12} strokeWidth={2} aria-hidden />
           </button>
         </div>
       )}
