@@ -80,9 +80,10 @@ jobs:
         run: |
           $TAG_VERSION = "${{ github.ref_name }}"
           $VERSION = $TAG_VERSION -replace '^v', ''
+          $BASE_VERSION = $VERSION -replace '-.*$', ''
           $CURRENT_VERSION = node -p "require('./electron/package.json').version"
-          if ($CURRENT_VERSION -eq $VERSION) {
-            Write-Host "electron/package.json already uses version $VERSION"
+          if ($CURRENT_VERSION -eq $VERSION -or $CURRENT_VERSION -eq $BASE_VERSION) {
+            Write-Host "electron/package.json already uses version $CURRENT_VERSION"
           } else {
             cd electron; npm version $VERSION --no-git-tag-version
           }
