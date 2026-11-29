@@ -1,85 +1,71 @@
-# Demo Data for Pyramid Notes
+# Demo Data for Arborweft
 
-This directory contains bilingual demo workspaces for Pyramid Notes.
+Bilingual demo workspaces for Arborweft, used for screenshots and manual testing.
 
 ## Contents
 
 | Directory | Language | Theme | Nodes |
 |-----------|----------|-------|-------|
-| `zh/` | 简体中文 | 操作系统学习笔记 | 12 |
-| `en/` | English | Distributed Systems Notes | 12 |
+| `zh/` | 简体中文 | 学习方法 | 13 |
+| `en/` | English | Learning Methods | 13 |
 
-## Quick Start
+## Use in Arborweft
 
-### Install Demo Data
+1. Copy the dataset you want to a folder outside the repo (the app creates `.data` in the storage folder):
+   ```bash
+   cp -R demo-data/zh /tmp/arborweft-demo-zh
+   cp -R demo-data/en /tmp/arborweft-demo-en
+   ```
+2. Open Arborweft → **Settings → Data storage → Change**, and choose that folder.
+3. The app reloads and imports the Markdown notes.
 
-```bash
-# Install both Chinese and English demo data
-./install.sh ~/Documents/pyramidNotes-demo both
+The screenshot pipeline (`scripts/capture-product-media.mjs`) copies these datasets to a temp folder automatically.
 
-# Or install only one language
-./install.sh /tmp/pn-demo zh
-./install.sh /tmp/pn-demo en
-```
+## Structure
 
-### Use in Pyramid Notes
-
-1. Open Pyramid Notes
-2. Go to **Settings** (⚙️)
-3. Change **Storage Path** to the target directory (e.g., `~/Documents/pyramidNotes-demo`)
-4. The app will reload and display the demo mind map
-
-### Clean Up
-
-```bash
-# Remove demo data files from a directory
-./cleanup.sh ~/Documents/pyramidNotes-demo
-```
-
-**Note:** `cleanup.sh` only removes files that belong to the demo datasets. It will not touch your real notes.
-
-## Demo Data Structure
-
-### Chinese Demo (操作系统学习笔记)
+### 中文（学习方法）
 
 ```
-操作系统
-├── 进程管理
-│   ├── 进程调度算法
-│   └── 进程间通信
-├── 内存管理
-│   ├── 虚拟内存
-│   └── 分页与分段
-├── 文件系统
-│   ├── inode 结构
-│   └── 日志文件系统
-└── 设备管理
-    └── I/O 模型
+学习方法
+├── 记忆
+│   ├── 间隔重复
+│   └── 主动回忆
+├── 练习
+│   ├── 刻意练习
+│   └── 交错练习
+├── 输入
+│   ├── 阅读理解
+│   └── 笔记方法
+└── 复习
+    ├── 周复习
+    └── 考试准备
 ```
 
-### English Demo (Distributed Systems Notes)
+### English (Learning Methods)
 
 ```
-Distributed Systems
-├── Consensus Algorithms
-│   ├── Paxos
-│   └── Raft
-├── CAP Theorem
-├── Distributed Transactions
-│   ├── Two-Phase Commit
-│   └── Saga Pattern
-├── Replication
-│   ├── Leader-Follower
-│   └── Multi-Leader
-└── Consistency Models
+Learning Methods
+├── Memory
+│   ├── Spaced Repetition
+│   └── Active Recall
+├── Practice
+│   ├── Deliberate Practice
+│   └── Interleaving
+├── Input
+│   ├── Reading
+│   └── Note-taking
+└── Review
+    ├── Weekly Review
+    └── Exam Prep
 ```
 
-## Verification Checklist
+## Editor target for media capture
 
-- [ ] App loads all nodes in the mind map
-- [ ] Parent-child relationships are correct
-- [ ] Node search works (try "调度" or "consensus")
-- [ ] Full-text search returns results with snippets
-- [ ] Creating, renaming, moving, and deleting nodes works
-- [ ] Language switching preserves content (node names are not translated)
-- [ ] Double-clicking a leaf node opens the Markdown editor with full content
+`mem-1` (`间隔重复` / `Spaced Repetition`) contains headings, a bullet list, a blockquote and a table, and is used for the editor screenshot.
+
+## Verification
+
+- [ ] App loads all 13 nodes and the parent-child relationships are correct
+- [ ] Full-text search finds `复习` / `review` with snippets
+- [ ] Node context menu works (right-click a node)
+- [ ] Double-clicking `mem-1` opens the Markdown editor with headings, list, quote and table
