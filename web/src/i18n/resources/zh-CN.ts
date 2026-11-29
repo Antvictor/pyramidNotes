@@ -13,6 +13,9 @@ const zhCN = {
     next: '下一步',
     days: '天',
   },
+  errors: {
+    nodeCreateFailed: '创建节点失败，请重试。',
+  },
   navigation: {
     mindMap: '思维导图',
     search: '搜索',
@@ -30,6 +33,7 @@ const zhCN = {
   },
   editor: {
     loading: '正在加载笔记…',
+    loadFailed: '笔记文件打不开（可能被移动或暂不可用），已停止编辑以免覆盖原文件。',
     mathRenderError: '公式渲染失败',
     mermaidRenderError: '图表渲染失败',
     editSource: '双击编辑源码',

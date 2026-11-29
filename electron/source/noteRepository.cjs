@@ -7,6 +7,7 @@ const matter = require('gray-matter');
 const yaml = require('yaml');
 const { constants: FS_CONST } = require('fs');
 const { isDataless, normalizeFields } = require('../nodes/noteSync.cjs');
+const { writeFileAtomic } = require('../common/utils/atomicWrite.cjs');
 
 const DEFAULT_CONCURRENCY = 4;
 const DEFAULT_FILE_TIMEOUT_MS = 2000;
@@ -97,7 +98,7 @@ async function readId(filePath, { timeoutMs = DEFAULT_FILE_TIMEOUT_MS } = {}) {
 }
 
 async function writeNote(filePath, { yaml: yamlData, content }) {
-  await fs.writeFile(filePath, buildMarkdown(yamlData, content), 'utf-8');
+  await writeFileAtomic(filePath, buildMarkdown(yamlData, content));
 }
 
 // 给定目标文件名，返回实际文件路径：优先精确命中；否则按 frontmatter id 前缀匹配（带超时）。

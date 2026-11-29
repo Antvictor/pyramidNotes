@@ -19,6 +19,7 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
   destructive = false,
+  hideCancel = false,
 }) {
   const { t } = useTranslation()
   return (
@@ -29,9 +30,11 @@ export function ConfirmDialog({
           <DialogDescription>{message}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button variant="outline" onClick={onCancel}>
-            {cancelText || t("common.cancel")}
-          </Button>
+          {!hideCancel && (
+            <Button variant="outline" onClick={onCancel}>
+              {cancelText || t("common.cancel")}
+            </Button>
+          )}
           <Button
             variant={destructive ? "destructive" : "default"}
             onClick={onConfirm}

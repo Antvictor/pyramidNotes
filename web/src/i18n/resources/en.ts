@@ -13,6 +13,9 @@ const en = {
     next: 'Next',
     days: 'days',
   },
+  errors: {
+    nodeCreateFailed: 'Failed to create the node. Please try again.',
+  },
   navigation: {
     mindMap: 'Mind map',
     search: 'Search',
@@ -30,6 +33,7 @@ const en = {
   },
   editor: {
     loading: 'Loading note…',
+    loadFailed: 'Could not open the note file (moved or temporarily unavailable). Editing is disabled to avoid overwriting it.',
     mathRenderError: 'Math rendering failed',
     mermaidRenderError: 'Diagram rendering failed',
     editSource: 'Double-click to edit source',

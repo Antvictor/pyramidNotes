@@ -349,6 +349,7 @@ export default function MindMap({ selectedNode, setSelectedNode, clearSelectedNo
   const [nodeWidth, setNodeWidth] = useState(layoutSettingsCache?.nodeWidth ?? 140);
   const [colorPicker, setColorPicker] = useState({ show: false, x: 0, y: 0, nodeId: null });
   const [recoverTarget, setRecoverTarget] = useState(null);
+  const [createError, setCreateError] = useState(false);
   const focusNodeId = useMindMapViewStore((s) => s.focusNodeId);
   const setFocusNodeId = useMindMapViewStore((s) => s.setFocusNodeId);
   const loadedNodeIds = useMindMapViewStore((s) => s.loadedNodeIds);
@@ -875,7 +876,7 @@ export default function MindMap({ selectedNode, setSelectedNode, clearSelectedNo
           left: "0",
           sort: 0
         }
-        db.notes.insert(rootNode);
+        db.notes.insert(rootNode).catch(() => {});
         // 同时新建markdown文件, 保存yaml数据，title;left;top等元信息
         saveNode(rootNode);
         setNotesData([rootNode]);
@@ -1071,13 +1072,13 @@ export default function MindMap({ selectedNode, setSelectedNode, clearSelectedNo
         sort: 0
       };
 
-      db.notes.insert(newRoot);
+      db.notes.insert(newRoot).catch(() => {});
       saveNode(newRoot);
 
       if (displayedNotes.length > 0) {
         // 有孤儿节点：全部收编到新 root 下
         const updated = displayedNotes.map(n => {
-          db.notes.update({ id: n.id }, { top: "1" });
+          db.notes.update({ id: n.id }, { top: "1" }).catch(() => {});
           return { ...n, top: "1" };
         });
         setNotesData([newRoot, ...updated]);
@@ -1470,9 +1471,18 @@ export default function MindMap({ selectedNode, setSelectedNode, clearSelectedNo
         sort
       }
       console.log("newNodeDb:", newNodeDb);
-      await db.notes.insert(newNodeDb);
-      await saveNode(newNodeDb);
-      // 创建新节点的 markdown 文件, 把这两个合成一个方法
+      const inserted = await db.notes.insertVerified(newNodeDb);
+      if (!inserted) {
+        setCreateError(true);
+        return;
+      }
+      const fileOk = await saveNode(newNodeDb);
+      if (!fileOk) {
+        // 文件写失败：回滚 DB 行，避免「库里有、文件无」的脏行
+        await db.notes.delete({ id });
+        setCreateError(true);
+        return;
+      }
       addNote(newNodeDb);
       // 立即选中；节点先滑到位，视角再跟过去（保持当前缩放）
       setSelectedNode({ id: `${id}`, name: safeName });
@@ -1493,7 +1503,8 @@ export default function MindMap({ selectedNode, setSelectedNode, clearSelectedNo
     const yamlStr = { id: node.id, alias: "", title: node.name, left: node.left, top: node.top, sort: node.sort };
     const markdownContent = "";
     const result = await window.api.saveFile(`${node.id}-${node.name}.md`, yamlStr, markdownContent, node.id);
-    if (handleFileError(result)) return;
+    if (handleFileError(result)) return false;
+    return true;
   }
   // 修改节点
   const _internalUpdateNode = (id, title) => {
@@ -1898,6 +1909,16 @@ export default function MindMap({ selectedNode, setSelectedNode, clearSelectedNo
           onConfirm={confirmRecover}
           onCancel={() => setRecoverTarget(null)}
           onOpenChange={(open) => { if (!open) setRecoverTarget(null); }}
+        />
+        <ConfirmDialog
+          open={createError}
+          title={t("errors.nodeCreateFailed")}
+          message=""
+          hideCancel
+          confirmText={t("common.close")}
+          onConfirm={() => setCreateError(false)}
+          onCancel={() => setCreateError(false)}
+          onOpenChange={(open) => { if (!open) setCreateError(false); }}
         />
 
         <OpenPrompt

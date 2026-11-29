@@ -31,6 +31,7 @@ const Note = ({ shortcuts }) => {
   const [noteFontSize, setNoteFontSize] = useState(16);
   const [editorWidthMode, setEditorWidthMode] = useState('constrained');
   const [showBacklinks, setShowBacklinks] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const { extensions: pluginExtensions, ready: pluginsReady } = usePlugins();
   const navigate = useNavigate();
   const location = useLocation();
@@ -89,6 +90,7 @@ const Note = ({ shortcuts }) => {
 
     const loadFile = async () => {
       setReady(false);
+      setLoadError(false);
       // 切换笔记时先清空，避免上一篇的反链残留
       setBacklinks([]);
       // Load settings for font config
@@ -106,12 +108,17 @@ const Note = ({ shortcuts }) => {
       const fileName = `${id}-${name}.md`;
       setFileName(fileName);
 
-      // 2. 打开文件
-      const { data: yamlData, content: markdownContent } = await window.api.openFile(fileName);
+      // 2. 打开文件（失败时禁止编辑，避免用空 YAML 覆盖原文件）
+      const res = await window.api.openFile(fileName);
       if (cancelled) return;
-      // const { data, content: markdownContent } = matter(content);
-      setValue(markdownContent);
-      setYamlValue(yamlData);
+      if (!res || res.error || res.unavailable || res.data == null) {
+        setLoadError(true);
+        setReady(false);
+        return;
+      }
+      setLoadError(false);
+      setValue(res.content ?? "");
+      setYamlValue(res.data);
       // 这里必须带 content：编辑器里 ![[节点]] 的嵌入预览直接渲染 target.content
       const nodes = await db.notes.select();
       if (cancelled) return;
@@ -145,13 +152,12 @@ const Note = ({ shortcuts }) => {
   }, []);
 
   const saveFile = async (content) => {
-    if (fileName) {
-      setValue(content);
-      await window.api.saveFile(fileName, yamlValue, content, id);
-      setAllNodes((nodes) => nodes.map((node) => (
-        node.id === id ? { ...node, content } : node
-      )));
-    }
+    if (!fileName || loadError) return;
+    setValue(content);
+    await window.api.saveFile(fileName, yamlValue, content, id);
+    setAllNodes((nodes) => nodes.map((node) => (
+      node.id === id ? { ...node, content } : node
+    )));
   }
 
   const createChildFromSelection = async (nodeName, content) => {
@@ -163,8 +169,15 @@ const Note = ({ shortcuts }) => {
       createId: () => nanoid(12),
       sort: await db.notes.nextSort(),
     });
-    await db.notes.insert(newNode);
-    await window.api.saveFile(`${childId}-${safeName}.md`, yamlStr, content, childId);
+    const inserted = await db.notes.insertVerified(newNode);
+    if (!inserted) {
+      throw new Error("failed to insert child node");
+    }
+    const saveResult = await window.api.saveFile(`${childId}-${safeName}.md`, yamlStr, content, childId);
+    if (saveResult && saveResult.error) {
+      await db.notes.delete({ id: childId });
+      throw new Error("failed to write child node file");
+    }
     setAllNodes((nodes) => [...nodes, newNode]);
     // 揭示新节点：展开其父链，返回脑图时立即可见
     // （此处 allNodes 是插入前快照，只用来算父节点 id 的祖先链，父节点必在其中）
@@ -297,7 +310,19 @@ const Note = ({ shortcuts }) => {
         width: "100%",
         height: "100%",
         overflow: "hidden" }}>
-      {!ready || !pluginsReady ? loadingPane : (
+      {loadError ? (
+        <div style={{
+          flex: 1,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 24,
+          textAlign: "center",
+          color: "var(--text-secondary)",
+        }}>
+          {t("editor.loadFailed")}
+        </div>
+      ) : !ready || !pluginsReady ? loadingPane : (
         <>
           <div style={{
             flex: 1,

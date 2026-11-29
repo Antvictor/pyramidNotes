@@ -21,6 +21,18 @@ class Table {
         return await window.api.dbQuery(sql, values);
     }
 
+    // 写库校验：dbQuery 写失败会返回 null（主进程 catch 后 return null）。
+    // 失败重试一次；仍失败则按 id 复核（并发对账可能已插入同 id），都失败才返回 false。
+    async insertVerified(data) {
+        const res = await this.insert(data);
+        if (res) return true;
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        const retry = await this.insert(data);
+        if (retry) return true;
+        const rows = await this.select({ id: data.id });
+        return Array.isArray(rows) && rows.length > 0;
+    }
+
     async select(whereClause = "", orderBy = "", limit = "", options = {}) {
         const { includeDeleted = false, columns = "*" } = options;
         const values = [];

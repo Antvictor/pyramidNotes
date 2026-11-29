@@ -130,6 +130,9 @@ MindMap 在切到 `/note/...` 时会**卸载**。`MindMap.jsx` 顶部的模块�
 9. **不要在对账里硬删目录缺失的行**：保留并标 `availability=missing`（见上节「对账不再硬删」）；硬删只来自显式删除 IPC。
 10. **不要把 `availability` 加进 `sameGraph`**：它属装饰状态，加进去会让状态变化触发整图重排；但**节点复用 memo 必须含 `availability/availability_reason`**，否则图标不刷新。
 11. **轮询只做 `readdir + stat`**：绝不读正文、不触发云下载；且只在 availability 实际变化时 `UPDATE`（否则每轮刷 FTS 触发器）。
+12. **新建/修改节点不要「乐观 setState 后假设写库成功」**：`dbQuery` 写失败会返回 `null`。
+    创建节点必须 `await db.notes.insertVerified(...)` 并处理 `false`；文件写失败要回滚 DB 行（见 2026-11-29 修复历史）。
+13. **不要用手写 `fs.writeFile` 覆盖 .md**：并发对账可能读到半截内容。笔记文件统一走 `electron/common/utils/atomicWrite.cjs`（临时文件 + rename）。
 
 ## 常见修改速查
 
@@ -145,8 +148,14 @@ MindMap 在切到 `/note/...` 时会**卸载**。`MindMap.jsx` 顶部的模块�
 | 改聚焦行为 | 聚焦/全局按钮的 `setFocusNodeId(...)` + 必须配 `centerWhenRendered()` |
 | 改节点显示模式 / 固定宽度 / 颜色 / 节点宽度 | `NodeCustom.jsx`（模式分支、三角图标、色点、预览、名称截断、卡片 `maxWidth` 取 `data.nodeWidth`）+ `layoutTree` 的 `opts{nameTruncate,displayMode,nodeWidth}`（`getNodeSize` 的 `nodeMaxWidth` 必须与 DOM 同源）+ `ColorPalette.jsx`（色值单一事实源）+ `MindMap.jsx` 的 `setNodeCategory`/`fetchPreview`/`openColorPicker` 与 `nodeWidth` 设置透传 |
 | 改颜色持久化 | 文件 YAML `category` → `noteSync.normalizeFields/differs` → `initNode.js` 四处列清单 → `notes` 表 `category` 列 → `db.js` 的 `NOTE_LIST_COLUMNS`；改色走 `db.notes.update` + `updateYaml({category})`（合并写） |
+| 改新建节点流程 | `MindMap.jsx` 的 `insertNode`/`saveNode`（`insertVerified` 写库校验 → 写文件 → `addNote`，失败回滚并提示）+ `web/src/pages/db/db.js` 的 `insertVerified`；文件写走 `atomicWrite.cjs` |
 
 ## 修复历史
+
+- **2026-11-29**：新建节点「Esc 后消失、重启才回来」（偶发）。
+  现象：脑图右键/Ctrl+N 新建节点 → 输入内容 → Esc 返回，新节点彻底消失；重启后由对账回灌文件才恢复。
+  根因：`electron/db/db.cjs` 的 `dbQuery` 写失败静默 `return null`，`MindMap.insertNode` 不校验结果就 `saveNode`+`addNote`（乐观显示），导致「界面有、DB 无」；Esc 后脑图从 DB 重读即消失，`statusPoller`/重启对账扫到文件才补回。
+  修复：`db.notes.insertVerified`（写库校验 + 重试 + 按 id 复核）+ 失败提示与 DB 回滚；笔记文件改原子写（`atomicWrite.cjs`）；`Node.jsx` 处理 `openFile` 失败，避免用空 YAML 覆盖文件。**约束见「禁忌」12/13。**
 
 - **2026-11-24**：文件可用性 + 异步对账 + 统一文件仓库。
   ① 启动卡死：笔记在 iCloud 被「优化存储」驱逐为 dataless 时对账 `readFileSync` 永久阻塞、窗口不显示；改为文件 I/O 全部收进 `noteRepository`（异步 + 超时 + `isDataless` 快路径 + mtime/size 增量），`planReconcile` 纯函数输出 `availabilityMarks` 取代硬删，`deferred/missing` 行保留、可见、不重挂。

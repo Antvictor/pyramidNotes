@@ -151,8 +151,8 @@ function initializeDatabase(storagePath) {
     // Register dbQuery handler only once
     if (!initializeDatabase.handlersRegistered) {
         ipcMain.handle('dbQuery', async (event, sql, params = []) => {
+            const isSelect = typeof sql === 'string' && sql.trim().toUpperCase().startsWith('SELECT');
             try {
-                const isSelect = sql.trim().toUpperCase().startsWith('SELECT');
                 // 对账期间挂起写入：避免「先写库、后写文件」的新节点被对账当作孤儿删除
                 if (!isSelect) await waitForWriteGate();
                 const stmt = db.prepare(sql);
@@ -162,7 +162,12 @@ function initializeDatabase(storagePath) {
                     return stmt.run(...params);
                 }
             } catch (err) {
-                console.error('DB Error:', err);
+                if (isSelect) {
+                    console.error('DB Error (read):', err);
+                } else {
+                    const preview = String(sql).replace(/\s+/g, ' ').slice(0, 160);
+                    console.error('DB Error (write):', preview, err);
+                }
                 return null;
             }
         });

@@ -2,6 +2,7 @@ const fs = require('fs');
 const matter = require('gray-matter');
 const yaml = require('yaml');
 const { ROOT_TOP } = require('../ipc/trashUtils.cjs');
+const { writeFileAtomicSync } = require('../common/utils/atomicWrite.cjs');
 
 const ROOT_ID = '1';
 
@@ -54,7 +55,7 @@ function writeNoteTop(filePath, top) {
     ...(parsed.data && typeof parsed.data === 'object' ? parsed.data : {}),
     top,
   };
-  fs.writeFileSync(filePath, `---\n${yaml.stringify(merged).trim()}\n---\n${parsed.content}`, 'utf-8');
+  writeFileAtomicSync(filePath, `---\n${yaml.stringify(merged).trim()}\n---\n${parsed.content}`, 'utf-8');
 }
 
 function differs(row, note) {

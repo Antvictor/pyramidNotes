@@ -108,3 +108,38 @@ describe("db.notes.search", () => {
     expect(result[0].snippets).toContain("<mark>world</mark>");
   });
 });
+
+describe("db.notes.insertVerified", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("returns true when the first insert succeeds", async () => {
+    const dbQuery = vi.fn().mockResolvedValue({ changes: 1 });
+    vi.stubGlobal("window", { api: { dbQuery } });
+    await expect(db.notes.insertVerified({ id: "x", name: "n" })).resolves.toBe(true);
+    expect(dbQuery).toHaveBeenCalledTimes(1);
+  });
+
+  it("retries once and succeeds", async () => {
+    const dbQuery = vi.fn()
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ changes: 1 });
+    vi.stubGlobal("window", { api: { dbQuery } });
+    await expect(db.notes.insertVerified({ id: "x" })).resolves.toBe(true);
+    expect(dbQuery).toHaveBeenCalledTimes(2);
+  });
+
+  it("treats an existing row as success after failed inserts", async () => {
+    const dbQuery = vi.fn()
+      .mockResolvedValueOnce(null)          // insert #1
+      .mockResolvedValueOnce(null)          // insert #2
+      .mockResolvedValueOnce([{ id: "x" }]); // select 复核
+    vi.stubGlobal("window", { api: { dbQuery } });
+    await expect(db.notes.insertVerified({ id: "x" })).resolves.toBe(true);
+  });
+
+  it("returns false when insert and verification both fail", async () => {
+    const dbQuery = vi.fn().mockResolvedValue(null);
+    vi.stubGlobal("window", { api: { dbQuery } });
+    await expect(db.notes.insertVerified({ id: "x" })).resolves.toBe(false);
+  });
+});
