@@ -161,20 +161,12 @@ function renderStoryMedia(media, eager = false, zoom = null) {
 }
 
 function renderHeroMedia(content) {
-  const hero = content.media.hero
+  const workflow = content.media.workflow
   return `
     <section class="hero-visual">
-      <div class="preview-heading">
-        <h3>${hero.label}</h3>
-        <span class="preview-badge">Actual product media</span>
-      </div>
       <figure class="media-frame hero-media-frame">
-        <img src="${resolveMediaPath(hero.src)}" alt="${escapeHtml(hero.alt)}" loading="eager" />
+        <img src="${resolveMediaPath(workflow.gifSrc)}" alt="${escapeHtml(workflow.gifAlt)}" loading="eager" />
       </figure>
-      <div class="media-caption">
-        <strong>${hero.title}</strong>
-        <p>${hero.caption}</p>
-      </div>
     </section>
   `
 }
@@ -282,28 +274,6 @@ function renderDemoStory(content) {
   `
 }
 
-function renderWorkflowSection(content) {
-  const workflow = content.features.workflow
-  const workflowMedia = content.media.workflow
-
-  return `
-    <section class="section-stack workflow-section">
-      ${renderSectionLead(workflow.title, workflow.intro || workflowMedia.body)}
-      <div class="workflow-stage">
-        <div class="workflow-video-panel">
-          <div class="preview-heading">
-            <h3>${workflowMedia.videoLabel}</h3>
-            <span class="preview-badge">${content.alphaBadge}</span>
-          </div>
-          <figure class="media-frame workflow-media-frame">
-            <img src="${resolveMediaPath(workflowMedia.gifSrc)}" alt="${escapeHtml(workflowMedia.gifAlt)}" loading="lazy" />
-          </figure>
-        </div>
-      </div>
-    </section>
-  `
-}
-
 function renderScenarioStory(content) {
   const useCases = content.useCases
   const steps = content.scenarioSteps || useCases.scenarios || []
@@ -340,7 +310,6 @@ function renderFeatures(content) {
       </div>
     </section>
     ${renderDemoStory(content)}
-    ${renderWorkflowSection(content)}
   `
 }
 
