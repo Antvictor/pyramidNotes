@@ -2,6 +2,12 @@
 process.env.UV_THREADPOOL_SIZE = process.env.UV_THREADPOOL_SIZE || '16'
 
 const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron')
+
+// 采集模式：使用独立 userData，避免污染真实设置
+if (process.env.PYRAMID_CAPTURE_USER_DATA) {
+  app.setPath('userData', process.env.PYRAMID_CAPTURE_USER_DATA)
+}
+
 const path = require('path')
 const { registerFileIPC } = require('./ipc/file.cjs')
 const { registerAttachmentIPC } = require('./ipc/attachment.cjs')
@@ -144,6 +150,18 @@ app.whenReady().then(async () => {
 
     // 首帧不等全盘扫描：对账在窗口出现后后台执行，完成后通知渲染端刷新
     void runReconcile(mainWindow, resolvedLanguage, recovery);
+
+    // 采集模式：窗口加载后驱动截图
+    if (process.env.PYRAMID_CAPTURE_MEDIA) {
+      mainWindow.webContents.once('did-finish-load', () => {
+        require('./capture/captureMedia.cjs')({ win: mainWindow, app })
+          .catch((error) => {
+            console.error('capture failed:', error)
+            app.exit(1)
+          })
+      })
+    }
+
 
     // 文件可用性轮询：持续保鲜；对账进行中自动跳过；发现可读新文件/内容变化时触发增量对账
     const statusPoller = startStatusPolling({

@@ -14,7 +14,8 @@
       "buildResources": "build"
     },
     "files": [
-      "**/*"
+      "**/*",
+      "!capture/**"
     ],
     "extraResources": [
       {

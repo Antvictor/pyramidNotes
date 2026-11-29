@@ -15,8 +15,8 @@ function createWindow(settings = {}) {
     }
   });
 
-  if (app.isPackaged) {
-    // 生产环境：加载打包后的前端文件
+  if (app.isPackaged || process.env.PYRAMID_CAPTURE_LOAD_DIST) {
+    // 生产环境 / 采集模式：加载打包后的前端文件
     win.loadFile(path.join(__dirname, "../dist/index.html"));
   } else {
     // 开发环境：加载 Vite dev server
