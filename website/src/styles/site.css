@@ -995,14 +995,6 @@ button,
   }
 }
 
-.hero-media-frame {
-  aspect-ratio: 2040 / 1856;
-}
-
-.hero-media-frame img {
-  object-fit: contain;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

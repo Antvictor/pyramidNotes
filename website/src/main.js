@@ -37,6 +37,13 @@ function resolveInitialTheme() {
 }
 function applyTheme(theme, content) {
   document.documentElement.dataset.theme = theme
+
+  // 主题化产品媒体：<img data-media-dark data-media-light>
+  document.querySelectorAll('img[data-media-dark][data-media-light]').forEach((img) => {
+    const next = theme === 'dark' ? img.dataset.mediaDark : img.dataset.mediaLight
+    if (next && img.getAttribute('src') !== next) img.setAttribute('src', next)
+  })
+
   const btn = document.querySelector('[data-theme-toggle]')
   if (!btn) return
   // 图标表示“点击后切到的目标”
@@ -139,6 +146,12 @@ function resolveMediaPath(relativePath) {
   return joinBasePath(basePath, relativePath)
 }
 
+function initialMediaSrc(media) {
+  const dark = resolveMediaPath(media.srcDark || media.src)
+  const light = resolveMediaPath(media.srcLight || media.src || media.srcDark)
+  return resolveInitialTheme() === 'dark' ? dark : light
+}
+
 function renderStoryMedia(media, eager = false, zoom = null) {
   const zoomStyle = zoom ? ` style="transform:scale(${zoom.scale});transform-origin:${zoom.origin}"` : ''
 
@@ -157,15 +170,18 @@ function renderStoryMedia(media, eager = false, zoom = null) {
     `
   }
 
-  return `<img src="${resolveMediaPath(media.src)}" alt="${escapeHtml(media.alt)}" loading="${eager ? 'eager' : 'lazy'}"${zoomStyle} />`
+  return `<img src="${initialMediaSrc(media)}" data-media-dark="${resolveMediaPath(media.srcDark || media.src)}" data-media-light="${resolveMediaPath(media.srcLight || media.src || media.srcDark)}" alt="${escapeHtml(media.alt)}" loading="${eager ? 'eager' : 'lazy'}"${zoomStyle} />`
 }
 
 function renderHeroMedia(content) {
   const workflow = content.media.workflow
+  const dark = resolveMediaPath(workflow.gifSrcDark || workflow.gifSrc)
+  const light = resolveMediaPath(workflow.gifSrcLight || workflow.gifSrc || workflow.gifSrcDark)
+  const initial = resolveInitialTheme() === 'dark' ? dark : light
   return `
     <section class="hero-visual">
       <figure class="media-frame hero-media-frame">
-        <img src="${resolveMediaPath(workflow.gifSrc)}" alt="${escapeHtml(workflow.gifAlt)}" loading="eager" />
+        <img src="${initial}" data-media-dark="${dark}" data-media-light="${light}" alt="${escapeHtml(workflow.gifAlt)}" loading="eager" />
       </figure>
     </section>
   `
