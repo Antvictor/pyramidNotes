@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" data-page="en-download" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Arborweft | Download</title>
+    <meta
+      name="description"
+      content="Download Arborweft for macOS or Windows. Early Access builds."
+    />
+    <link rel="canonical" href="./" />
+    <link rel="alternate" hreflang="en" href="./" />
+    <link rel="alternate" hreflang="zh-Hans" href="../../zh/download/" />
+    <link rel="alternate" hreflang="x-default" href="./" />
+    <script>
+      try {
+        const t = localStorage.getItem('arborweft-theme')
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="../../src/styles/site.css?v=20261129" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="../../src/main.js?v=20261129"></script>
+  </body>
+</html>

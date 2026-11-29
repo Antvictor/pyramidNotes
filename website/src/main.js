@@ -6,9 +6,27 @@ const page = document.documentElement.dataset.page || 'root'
 const app = document.querySelector('#app')
 const basePath = resolveBasePath()
 
+const PAGES = ['home', 'features', 'use-cases', 'download', 'about']
 const THEME_KEY = 'arborweft-theme'
 const SUN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
 const MOON_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+
+function resolvePreferredLocale() {
+  return navigator.language && navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en'
+}
+
+function resolveRoute(pageKey) {
+  if (pageKey === 'root') return { locale: resolvePreferredLocale(), page: 'home', root: true }
+  const m = /^(en|zh)(?:-(.+))?$/.exec(pageKey) || []
+  const locale = m[1] || resolvePreferredLocale()
+  const page = PAGES.includes(m[2]) ? m[2] : 'home'
+  return { locale, page, root: false }
+}
+
+function pageHref(locale, page, root) {
+  if (root && page === 'home') return joinBasePath(basePath, '')
+  return localizedPath(basePath, locale, page)
+}
 
 function resolveInitialTheme() {
   try {
@@ -55,38 +73,45 @@ function escapeHtml(value) {
     .replaceAll('"', '&quot;')
 }
 
-function renderLanguageSwitch(activeKey) {
+function renderLanguageSwitch(route) {
   const links = [
-    { key: 'zh', label: '中文', href: localizedPath(basePath, 'zh') },
-    { key: 'en', label: 'English', href: localizedPath(basePath, 'en') },
+    { key: 'zh', label: '中文', href: localizedPath(basePath, 'zh', route.page) },
+    { key: 'en', label: 'English', href: localizedPath(basePath, 'en', route.page) },
   ]
 
   return `
     <nav class="language-switch" aria-label="Language switch">
       ${links.map((link) => `
-        <a href="${link.href}" class="${link.key === activeKey ? 'active' : ''}">${link.label}</a>
+        <a href="${link.href}" class="${link.key === route.locale ? 'active' : ''}">${link.label}</a>
       `).join('')}
     </nav>
   `
 }
 
-function renderTopbar(activeKey, content) {
+function renderTopbar(route, content) {
+  const navLinks = [
+    { page: 'home', label: content.nav.home },
+    { page: 'features', label: content.nav.features },
+    { page: 'use-cases', label: content.nav.useCases },
+    { page: 'download', label: content.nav.download },
+    { page: 'about', label: content.nav.about },
+  ]
+
   return `
     <header class="site-nav">
       <div class="site-nav-inner">
-        <a class="site-brand" href="#top">
+        <a class="site-brand" href="${pageHref(route.locale, 'home', route.root)}">
           <span class="brand-mark">AW</span>
           <span>Arborweft</span>
         </a>
         <nav class="site-nav-links">
-          <a href="#features">${content.nav.features}</a>
-          <a href="#how-it-works">${content.nav.howItWorks}</a>
-          <a href="#use-cases">${content.nav.useCases}</a>
-          <a href="#download">${content.nav.download}</a>
+          ${navLinks.map((link) => `
+            <a href="${pageHref(route.locale, link.page, route.root)}"${link.page === route.page ? ' aria-current="page"' : ''}>${link.label}</a>
+          `).join('')}
         </nav>
         <div class="site-nav-actions">
           <button class="theme-toggle" data-theme-toggle type="button"></button>
-          ${renderLanguageSwitch(activeKey)}
+          ${renderLanguageSwitch(route)}
           <button class="nav-toggle" data-nav-toggle type="button" aria-expanded="false" aria-label="${content.nav.menu}">☰</button>
         </div>
       </div>
@@ -94,23 +119,19 @@ function renderTopbar(activeKey, content) {
   `
 }
 
-function renderHero(content) {
+function renderShell(route, content, body) {
   return `
-    <section id="top" class="hero">
-      <div class="hero-copy">
-        <div class="eyebrow">${content.alphaBadge}</div>
-        <h1>${content.headline}</h1>
-        <p class="section-intro">${content.intro}</p>
-        <p class="section-intro">${content.alphaCopy}</p>
-        <div class="cta-row" id="primary-download-row">
-          <span class="button-link primary disabled" aria-disabled="true">${content.primaryCtaLabel}</span>
-        </div>
-        <div class="meta-inline">
-          <span id="version-pill" class="version-pill">${content.versionPrefix}: --</span>
-        </div>
+    ${renderTopbar(route, content)}
+    <main class="site-main">
+      <div class="site-container">
+        ${body}
       </div>
-      ${renderHeroMedia(content)}
-    </section>
+    </main>
+    <footer class="site-footer">
+      <div class="site-container site-footer-inner">
+        <span class="site-footer-copy">© ${new Date().getFullYear()} Arborweft</span>
+      </div>
+    </footer>
   `
 }
 
@@ -162,8 +183,47 @@ function renderSectionLead(title, intro) {
   return `
     <div class="section-lead">
       <h3 class="section-title">${title}</h3>
-      <p class="section-intro">${intro}</p>
+      ${intro ? `<p class="section-intro">${intro}</p>` : ''}
     </div>
+  `
+}
+
+function renderPageHead(title, intro) {
+  return `
+    <header class="page-head">
+      <h1>${title}</h1>
+      ${intro ? `<p class="section-intro">${intro}</p>` : ''}
+    </header>
+  `
+}
+
+function renderHome(content, route) {
+  const home = content.home
+
+  return `
+    <section id="top" class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">${content.alphaBadge}</div>
+        <h1>${home.headline}</h1>
+        <p class="section-intro">${home.subhead}</p>
+        <div class="cta-row">
+          <a class="button-link primary" href="${pageHref(route.locale, 'download', route.root)}">${home.primaryCta}</a>
+          <a class="button-link secondary" href="${pageHref(route.locale, 'features', route.root)}">${home.secondaryCta}</a>
+        </div>
+      </div>
+      ${renderHeroMedia(content)}
+    </section>
+    <section class="section-stack home-points">
+      <div class="section-grid info-grid home-cards">
+        ${home.cards.map((card) => `
+          <article class="info-card">
+            <h4>${card.title}</h4>
+            <p>${card.body}</p>
+          </article>
+        `).join('')}
+      </div>
+      <p class="footer-note">${home.note}</p>
+    </section>
   `
 }
 
@@ -188,16 +248,16 @@ function renderDemoPreview(step) {
 }
 
 function renderDemoStory(content) {
+  const demo = content.features.demo
   const firstStep = content.demoSteps[0]
 
   return `
     <section
-      id="how-it-works"
       class="section-stack story-section demo-story"
       data-demo-story
       data-demo-count="${content.demoSteps.length}"
     >
-      ${renderSectionLead(content.demoSectionTitle, content.demoSectionIntro)}
+      ${renderSectionLead(demo.title, demo.intro)}
       <div class="demo-story-track" data-demo-track>
         <div class="demo-stage" data-demo-stage>
           <div class="demo-stage-sticky">
@@ -223,19 +283,20 @@ function renderDemoStory(content) {
 }
 
 function renderWorkflowSection(content) {
-  const workflow = content.media.workflow
+  const workflow = content.features.workflow
+  const workflowMedia = content.media.workflow
 
   return `
     <section class="section-stack workflow-section">
-      ${renderSectionLead(content.workflowSectionTitle, workflow.body)}
+      ${renderSectionLead(workflow.title, workflow.intro || workflowMedia.body)}
       <div class="workflow-stage">
         <div class="workflow-video-panel">
           <div class="preview-heading">
-            <h3>${workflow.videoLabel}</h3>
+            <h3>${workflowMedia.videoLabel}</h3>
             <span class="preview-badge">${content.alphaBadge}</span>
           </div>
           <figure class="media-frame workflow-media-frame">
-            <img src="${resolveMediaPath(workflow.gifSrc)}" alt="${escapeHtml(workflow.gifAlt)}" loading="lazy" />
+            <img src="${resolveMediaPath(workflowMedia.gifSrc)}" alt="${escapeHtml(workflowMedia.gifAlt)}" loading="lazy" />
           </figure>
         </div>
       </div>
@@ -244,16 +305,18 @@ function renderWorkflowSection(content) {
 }
 
 function renderScenarioStory(content) {
+  const useCases = content.useCases
+  const steps = content.scenarioSteps || useCases.scenarios || []
+
   return `
-    <section id="use-cases" class="section-stack story-section scenario-story" data-scenario-story>
-      ${renderSectionLead(content.scenarioSectionTitle, content.scenarioSectionIntro)}
+    <section class="section-stack story-section scenario-story" data-scenario-story>
       <div class="scenario-stack">
-        ${content.scenarioSteps.map((step, index) => `
+        ${steps.map((step, index) => `
           <article class="scenario-card" data-scenario-step data-step-index="${index}">
-            <div class="scenario-kicker">${step.kicker}</div>
+            ${step.kicker ? `<div class="scenario-kicker">${step.kicker}</div>` : ''}
             <h4>${step.title}</h4>
             <p>${step.body}</p>
-            <div class="scenario-accent">${step.accent}</div>
+            ${step.accent ? `<div class="scenario-accent">${step.accent}</div>` : ''}
           </article>
         `).join('')}
       </div>
@@ -261,74 +324,46 @@ function renderScenarioStory(content) {
   `
 }
 
-function renderWhySection(content) {
-  const section = content.whySection
+function renderFeatures(content) {
+  const features = content.features
 
   return `
-    <section class="section-stack why-section">
-      ${renderSectionLead(section.title, section.intro)}
-      <div class="section-grid why-grid">
-        ${section.points.map((point) => `
-          <article class="info-card why-card">
-            <span class="why-kicker">${point.kicker}</span>
-            <h4>${point.title}</h4>
-            <p>${point.body}</p>
-          </article>
-        `).join('')}
-      </div>
-    </section>
-  `
-}
-
-function renderPrinciplesSection(content) {
-  const section = content.principlesSection
-
-  return `
-    <section id="features" class="section-stack principles-section">
-      ${renderSectionLead(section.title, section.intro)}
+    <section class="section-stack">
+      ${renderPageHead(features.headline, features.intro)}
       <div class="section-grid principles-grid">
-        ${section.cards.map((card) => `
+        ${features.sections.map((section) => `
           <article class="info-card principle-card">
-            <span class="principle-index">${card.index}</span>
-            <h4>${card.title}</h4>
-            <p>${card.body}</p>
+            <h4>${section.title}</h4>
+            <p>${section.body}</p>
           </article>
         `).join('')}
       </div>
     </section>
+    ${renderDemoStory(content)}
+    ${renderWorkflowSection(content)}
   `
 }
 
-function renderStorySection(content) {
-  const section = content.storySection
+function renderUseCases(content) {
+  const useCases = content.useCases
 
   return `
-    <section class="section-stack founder-section">
-      ${renderSectionLead(section.title, section.intro)}
-      <article class="info-card founder-card">
-        ${section.paragraphs.map((paragraph) => `<p>${paragraph}</p>`).join('')}
-      </article>
-    </section>
-  `
-}
-
-function renderAudienceSection(content) {
-  return `
+    ${renderPageHead(useCases.headline, useCases.intro)}
+    ${renderScenarioStory(content)}
     <section class="section-stack audience-section">
-      ${renderSectionLead(content.audienceSectionTitle, content.audienceSectionIntro)}
       <div class="section-grid audience-grid">
         <article class="info-card audience-card">
-          <h3>${content.fitTitle}</h3>
+          <h3>${useCases.fitTitle}</h3>
           <ul class="list-card">
-            ${content.fitPoints.map((item, index) => `
+            ${useCases.fitPoints.map((item, index) => `
               <li><span class="list-index">${index + 1}</span><span>${item}</span></li>
             `).join('')}
           </ul>
         </article>
         <article class="info-card audience-card audience-card-caution">
-          <h3>${content.nonFitTitle}</h3>
+          <h3>${useCases.nonFitTitle}</h3>
           <ul class="list-card">
-            ${content.nonFitPoints.map((item, index) => `
+            ${useCases.nonFitPoints.map((item, index) => `
               <li><span class="list-index">${index + 1}</span><span>${item}</span></li>
             `).join('')}
           </ul>
@@ -338,22 +373,22 @@ function renderAudienceSection(content) {
   `
 }
 
-function renderInfoLists(content) {
+function renderInfoLists(downloadContent) {
   return `
     <section class="section-stack info-section">
       <div class="section-grid info-grid">
         <article class="info-card">
-          <h3>${content.requirementsTitle}</h3>
+          <h3>${downloadContent.requirementsTitle}</h3>
           <ul class="list-card">
-            ${content.requirements.map((item, index) => `
+            ${downloadContent.requirements.map((item, index) => `
               <li><span class="list-index">${index + 1}</span><span>${item}</span></li>
             `).join('')}
           </ul>
         </article>
         <article class="info-card info-card-wide">
-          <h3>${content.installTitle}</h3>
+          <h3>${downloadContent.installTitle}</h3>
           <ul class="list-card">
-            ${content.installSteps.map((item, index) => `
+            ${downloadContent.installSteps.map((item, index) => `
               <li><span class="list-index">${index + 1}</span><span>${item}</span></li>
             `).join('')}
           </ul>
@@ -363,49 +398,78 @@ function renderInfoLists(content) {
   `
 }
 
-function renderLocalizedPage(locale, pageKey = locale) {
-  const content = siteContent[locale]
-  document.documentElement.lang = content.languageCode
+function renderDownload(content) {
+  const download = content.download
 
-  app.innerHTML = `
-    ${renderTopbar(pageKey === 'root' ? locale : pageKey, content)}
-    <main class="site-main">
-      <div class="site-container">
-        ${renderHero(content)}
-        ${renderWhySection(content)}
-        ${renderPrinciplesSection(content)}
-        ${renderDemoStory(content)}
-        ${renderWorkflowSection(content)}
-        ${renderScenarioStory(content)}
-        ${renderAudienceSection(content)}
-        ${renderStorySection(content)}
-        <section id="download" class="section-stack sidebar-section">
-          ${renderSectionLead(content.downloadSectionTitle, content.downloadSectionIntro)}
-          <div class="downloads-layout">
-            <article class="download-card recommended">
-              <h3 id="recommended-title">${content.primaryCtaLabel}</h3>
-              <p id="recommended-copy">${content.primaryCtaIdle}</p>
-              <div class="cta-row" id="recommended-actions">
-                <span class="button-link primary disabled" aria-disabled="true">${content.primaryCtaLabel}</span>
-              </div>
-            </article>
-            <article class="download-card">
-              <h3>${content.manualLabel}</h3>
-              <div id="manual-targets" class="download-grid"></div>
-            </article>
-          </div>
-        </section>
-        ${renderInfoLists(content)}
-        <div id="fallback-banner"></div>
-        <p class="footer-note">GitHub Releases remain the source of binaries. The website only recommends and routes to the correct target.</p>
+  return `
+    <section class="section-stack sidebar-section">
+      ${renderPageHead(download.headline, download.intro)}
+      <div class="cta-row" id="primary-download-row">
+        <span class="button-link primary disabled" aria-disabled="true">${content.primaryCtaLabel}</span>
       </div>
-    </main>
+      <div class="meta-inline">
+        <span id="version-pill" class="version-pill">${content.versionPrefix}: --</span>
+      </div>
+      <div class="downloads-layout">
+        <article class="download-card recommended">
+          <h3 id="recommended-title">${content.primaryCtaLabel}</h3>
+          <p id="recommended-copy">${content.primaryCtaIdle}</p>
+          <div class="cta-row" id="recommended-actions">
+            <span class="button-link primary disabled" aria-disabled="true">${content.primaryCtaLabel}</span>
+          </div>
+        </article>
+        <article class="download-card">
+          <h3>${content.manualLabel}</h3>
+          <div id="manual-targets" class="download-grid"></div>
+        </article>
+      </div>
+      <div id="fallback-banner"></div>
+    </section>
+    ${renderInfoLists(download)}
   `
+}
 
-  initializeTheme(content)
-  initializeNavToggle()
-  initializeStorytelling()
-  hydrateReleaseState(locale)
+function renderAbout(content, route) {
+  const about = content.about
+
+  return `
+    <section class="section-stack founder-section">
+      ${renderPageHead(about.headline, about.intro)}
+      <article class="info-card founder-card">
+        ${about.paragraphs.map((paragraph) => `<p>${paragraph}</p>`).join('')}
+      </article>
+    </section>
+    <section class="section-stack principles-section">
+      ${renderSectionLead(about.principlesTitle)}
+      <div class="section-grid principles-grid">
+        ${about.principles.map((principle, index) => `
+          <article class="info-card principle-card">
+            <span class="principle-index">${String(index + 1).padStart(2, '0')}</span>
+            <h4>${principle}</h4>
+          </article>
+        `).join('')}
+      </div>
+    </section>
+    <div class="cta-row">
+      <a class="button-link primary" href="${pageHref(route.locale, 'download', route.root)}">${content.home.primaryCta}</a>
+    </div>
+  `
+}
+
+function renderPageBody(route, content) {
+  switch (route.page) {
+    case 'features':
+      return renderFeatures(content)
+    case 'use-cases':
+      return renderUseCases(content)
+    case 'download':
+      return renderDownload(content)
+    case 'about':
+      return renderAbout(content, route)
+    case 'home':
+    default:
+      return renderHome(content, route)
+  }
 }
 
 function preloadDemoMedia(steps) {
@@ -606,10 +670,6 @@ function initializeStorytelling() {
 
 initializeImageZoom()
 
-function resolvePreferredLocale() {
-  return navigator.language && navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en'
-}
-
 function setFallbackState(locale) {
   const content = siteContent[locale]
   const fallbackBanner = document.querySelector('#fallback-banner')
@@ -708,10 +768,13 @@ async function hydrateReleaseState(locale) {
   renderManualTargets(locale, metadata, recommendedTarget)
 }
 
-if (page === 'root') {
-  renderLocalizedPage(resolvePreferredLocale(), 'root')
-} else if (page === 'zh' || page === 'en') {
-  renderLocalizedPage(page)
-} else {
-  renderLocalizedPage(resolvePreferredLocale(), 'root')
-}
+const route = resolveRoute(page)
+const content = siteContent[route.locale]
+
+document.documentElement.lang = content.languageCode
+app.innerHTML = renderShell(route, content, renderPageBody(route, content))
+
+initializeTheme(content)
+initializeNavToggle()
+initializeStorytelling()
+if (route.page === 'download') hydrateReleaseState(route.locale)

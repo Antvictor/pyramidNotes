@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN" data-page="zh-features" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Arborweft | 功能</title>
+    <meta
+      name="description"
+      content="树状结构、一节点一笔记、实时预览、链接、嵌入与搜索。"
+    />
+    <link rel="canonical" href="./" />
+    <link rel="alternate" hreflang="en" href="../../en/features/" />
+    <link rel="alternate" hreflang="zh-Hans" href="./" />
+    <link rel="alternate" hreflang="x-default" href="../../en/features/" />
+    <script>
+      try {
+        const t = localStorage.getItem('arborweft-theme')
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="../../src/styles/site.css?v=20261129" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="../../src/main.js?v=20261129"></script>
+  </body>
+</html>

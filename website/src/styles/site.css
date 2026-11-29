@@ -269,6 +269,32 @@ button,
   max-width: 52ch;
 }
 
+.page-head {
+  padding: 56px 0 28px;
+}
+
+.page-head h1 {
+  margin: 0 0 14px;
+  font-size: clamp(2rem, 3.6vw, 3.2rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+}
+
+.page-head .section-intro {
+  max-width: 60ch;
+}
+
+.home-points .home-cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  .home-points .home-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
 .cta-row {
   display: flex;
   flex-wrap: wrap;
