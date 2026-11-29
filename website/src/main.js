@@ -6,6 +6,47 @@ const page = document.documentElement.dataset.page || 'root'
 const app = document.querySelector('#app')
 const basePath = resolveBasePath()
 
+const THEME_KEY = 'arborweft-theme'
+const SUN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+const MOON_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+
+function resolveInitialTheme() {
+  try {
+    const stored = localStorage.getItem(THEME_KEY)
+    if (stored === 'light' || stored === 'dark') return stored
+  } catch (e) {}
+  return 'dark'
+}
+function applyTheme(theme, content) {
+  document.documentElement.dataset.theme = theme
+  const btn = document.querySelector('[data-theme-toggle]')
+  if (!btn) return
+  // 图标表示“点击后切到的目标”
+  btn.innerHTML = theme === 'dark' ? SUN_ICON : MOON_ICON
+  btn.setAttribute('aria-label', content?.nav?.themeToggle || 'Toggle theme')
+}
+function initializeTheme(content) {
+  applyTheme(resolveInitialTheme(), content)
+  const btn = document.querySelector('[data-theme-toggle]')
+  btn?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
+    try { localStorage.setItem(THEME_KEY, next) } catch (e) {}
+    applyTheme(next, content)
+  })
+}
+function initializeNavToggle() {
+  const nav = document.querySelector('.site-nav')
+  const toggle = document.querySelector('[data-nav-toggle]')
+  if (!nav || !toggle) return
+  const close = () => { nav.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false') }
+  toggle.addEventListener('click', () => {
+    const open = nav.classList.toggle('is-open')
+    toggle.setAttribute('aria-expanded', String(open))
+  })
+  nav.querySelectorAll('.site-nav-links a').forEach((a) => a.addEventListener('click', close))
+  window.addEventListener('resize', () => { if (window.innerWidth > 900) close() })
+}
+
 function escapeHtml(value) {
   return value
     .replaceAll('&', '&amp;')
@@ -29,24 +70,47 @@ function renderLanguageSwitch(activeKey) {
   `
 }
 
-function renderBrandTagline(content) {
+function renderTopbar(activeKey, content) {
   return `
-    <div class="brand">
-      <div class="brand-mark">AW</div>
-      <div class="brand-copy">
-        <h1>Arborweft</h1>
-        <p>${content.brandTagline}</p>
+    <header class="site-nav">
+      <div class="site-nav-inner">
+        <a class="site-brand" href="#top">
+          <span class="brand-mark">AW</span>
+          <span>Arborweft</span>
+        </a>
+        <nav class="site-nav-links">
+          <a href="#features">${content.nav.features}</a>
+          <a href="#how-it-works">${content.nav.howItWorks}</a>
+          <a href="#use-cases">${content.nav.useCases}</a>
+          <a href="#download">${content.nav.download}</a>
+        </nav>
+        <div class="site-nav-actions">
+          <button class="theme-toggle" data-theme-toggle type="button"></button>
+          ${renderLanguageSwitch(activeKey)}
+          <button class="nav-toggle" data-nav-toggle type="button" aria-expanded="false" aria-label="${content.nav.menu}">☰</button>
+        </div>
       </div>
-    </div>
+    </header>
   `
 }
 
-function renderTopbar(activeKey, content) {
+function renderHero(content) {
   return `
-    <header class="topbar">
-      ${renderBrandTagline(content)}
-      ${renderLanguageSwitch(activeKey)}
-    </header>
+    <section id="top" class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">${content.alphaBadge}</div>
+        <h1>${content.headline}</h1>
+        <p class="section-intro">${content.intro}</p>
+        <p class="section-intro">${content.alphaCopy}</p>
+        <div class="cta-row" id="primary-download-row">
+          <span class="button-link primary disabled" aria-disabled="true">${content.primaryCtaLabel}</span>
+        </div>
+        <div class="meta-inline">
+          <span id="version-pill" class="version-pill">${content.versionPrefix}: --</span>
+        </div>
+      </div>
+      ${renderHeroMedia(content)}
+    </section>
   `
 }
 
@@ -78,7 +142,7 @@ function renderStoryMedia(media, eager = false, zoom = null) {
 function renderHeroMedia(content) {
   const hero = content.media.hero
   return `
-    <section class="hero-visual hero-panel">
+    <section class="hero-visual">
       <div class="preview-heading">
         <h3>${hero.label}</h3>
         <span class="preview-badge">Actual product media</span>
@@ -128,6 +192,7 @@ function renderDemoStory(content) {
 
   return `
     <section
+      id="how-it-works"
       class="section-stack story-section demo-story"
       data-demo-story
       data-demo-count="${content.demoSteps.length}"
@@ -180,7 +245,7 @@ function renderWorkflowSection(content) {
 
 function renderScenarioStory(content) {
   return `
-    <section class="section-stack story-section scenario-story" data-scenario-story>
+    <section id="use-cases" class="section-stack story-section scenario-story" data-scenario-story>
       ${renderSectionLead(content.scenarioSectionTitle, content.scenarioSectionIntro)}
       <div class="scenario-stack">
         ${content.scenarioSteps.map((step, index) => `
@@ -219,7 +284,7 @@ function renderPrinciplesSection(content) {
   const section = content.principlesSection
 
   return `
-    <section class="section-stack principles-section">
+    <section id="features" class="section-stack principles-section">
       ${renderSectionLead(section.title, section.intro)}
       <div class="section-grid principles-grid">
         ${section.cards.map((card) => `
@@ -303,56 +368,42 @@ function renderLocalizedPage(locale, pageKey = locale) {
   document.documentElement.lang = content.languageCode
 
   app.innerHTML = `
-    <div class="site-shell">
-      ${renderTopbar(pageKey === 'root' ? locale : pageKey, content)}
-      <section class="hero">
-        <article class="hero-copy hero-panel">
-          <div class="eyebrow">${content.alphaBadge}</div>
-          <h2>${content.headline}</h2>
-          <p class="section-intro">${content.intro}</p>
-          <p class="section-intro">${content.alphaCopy}</p>
-          <div class="cta-row" id="primary-download-row">
-            <span class="button-link primary disabled" aria-disabled="true">${content.primaryCtaLabel}</span>
+    ${renderTopbar(pageKey === 'root' ? locale : pageKey, content)}
+    <main class="site-main">
+      <div class="site-container">
+        ${renderHero(content)}
+        ${renderWhySection(content)}
+        ${renderPrinciplesSection(content)}
+        ${renderDemoStory(content)}
+        ${renderWorkflowSection(content)}
+        ${renderScenarioStory(content)}
+        ${renderAudienceSection(content)}
+        ${renderStorySection(content)}
+        <section id="download" class="section-stack sidebar-section">
+          ${renderSectionLead(content.downloadSectionTitle, content.downloadSectionIntro)}
+          <div class="downloads-layout">
+            <article class="download-card recommended">
+              <h3 id="recommended-title">${content.primaryCtaLabel}</h3>
+              <p id="recommended-copy">${content.primaryCtaIdle}</p>
+              <div class="cta-row" id="recommended-actions">
+                <span class="button-link primary disabled" aria-disabled="true">${content.primaryCtaLabel}</span>
+              </div>
+            </article>
+            <article class="download-card">
+              <h3>${content.manualLabel}</h3>
+              <div id="manual-targets" class="download-grid"></div>
+            </article>
           </div>
-          <div class="meta-inline">
-            <span id="version-pill" class="version-pill">${content.versionPrefix}: --</span>
-          </div>
-        </article>
-        <!-- ${renderHeroMedia(content)} -->
-      </section>
-      <section class="content-layout">
-        <div class="content-main">
-          ${renderWhySection(content)}
-          ${renderPrinciplesSection(content)}
-          ${renderDemoStory(content)}
-          ${renderWorkflowSection(content)}
-          ${renderScenarioStory(content)}
-          ${renderAudienceSection(content)}
-          ${renderStorySection(content)}
-          <section class="section-stack sidebar-section">
-            ${renderSectionLead(content.downloadSectionTitle, content.downloadSectionIntro)}
-            <div class="downloads-layout">
-              <article class="download-card recommended">
-                <h3 id="recommended-title">${content.primaryCtaLabel}</h3>
-                <p id="recommended-copy">${content.primaryCtaIdle}</p>
-                <div class="cta-row" id="recommended-actions">
-                  <span class="button-link primary disabled" aria-disabled="true">${content.primaryCtaLabel}</span>
-                </div>
-              </article>
-              <article class="download-card">
-                <h3>${content.manualLabel}</h3>
-                <div id="manual-targets" class="download-grid"></div>
-              </article>
-            </div>
-          </section>
-          ${renderInfoLists(content)}
-        </div>
-      </section>
-      <div id="fallback-banner"></div>
-      <p class="footer-note">GitHub Releases remain the source of binaries. The website only recommends and routes to the correct target.</p>
-    </div>
+        </section>
+        ${renderInfoLists(content)}
+        <div id="fallback-banner"></div>
+        <p class="footer-note">GitHub Releases remain the source of binaries. The website only recommends and routes to the correct target.</p>
+      </div>
+    </main>
   `
 
+  initializeTheme(content)
+  initializeNavToggle()
   initializeStorytelling()
   hydrateReleaseState(locale)
 }

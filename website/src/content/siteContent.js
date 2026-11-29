@@ -223,6 +223,14 @@ export const siteContent = {
   en: {
     languageCode: 'en',
     languageName: 'English',
+    nav: {
+      features: 'Features',
+      howItWorks: 'How it works',
+      useCases: 'Use cases',
+      download: 'Download',
+      themeToggle: 'Toggle theme',
+      menu: 'Menu',
+    },
     productName: 'Arborweft',
     brandTagline: 'Local-first knowledge management for long-term thinking',
     alphaBadge: 'Early Access',
@@ -338,6 +346,14 @@ export const siteContent = {
   zh: {
     languageCode: 'zh',
     languageName: '简体中文',
+    nav: {
+      features: '功能',
+      howItWorks: '工作原理',
+      useCases: '使用场景',
+      download: '下载',
+      themeToggle: '切换主题',
+      menu: '菜单',
+    },
     productName: 'Arborweft',
     brandTagline: '面向长期知识积累的本地优先知识管理工具',
     alphaBadge: '抢先体验版',

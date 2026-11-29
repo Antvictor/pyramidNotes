@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-page="root">
+<html lang="en" data-page="root" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -21,10 +21,16 @@
     <meta property="og:url" content="./" />
     <meta property="og:image" content="./social-card.svg" />
     <link rel="icon" href="./favicon.png" type="image/png" />
-    <link rel="stylesheet" href="./src/styles/site.css?v=20260628" />
+    <script>
+      try {
+        const t = localStorage.getItem('arborweft-theme')
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="./src/styles/site.css?v=20261129" />
   </head>
   <body>
     <div id="app"></div>
-    <script type="module" src="./src/main.js?v=20260628"></script>
+    <script type="module" src="./src/main.js?v=20261129"></script>
   </body>
 </html>
