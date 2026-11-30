@@ -169,6 +169,10 @@ function layoutTree(nodes, rootId, startX, startY, nodeSizes, spacingPreset, opt
       lastWithChildren = i;
     }
 
+    // 按层居中：把子节点行整体平移，使首尾子节点中点落在本节点中心（=0）
+    const mid = (xs[0] + xs[xs.length - 1]) / 2;
+    for (let i = 0; i < xs.length; i++) xs[i] -= mid;
+
     let L = Infinity, R = -Infinity;
     for (let i = 0; i < ch.length; i++) {
       L = Math.min(L, xs[i] - subL.get(ch[i].id));
@@ -201,33 +205,20 @@ function layoutTree(nodes, rootId, startX, startY, nodeSizes, spacingPreset, opt
       lastWithChildren2 = i;
     }
 
+    // 与 calcBounds 一致：把子节点行平移，使其首尾中点对齐到本节点中心 centerX
+    const mid = (xs[0] + xs[xs.length - 1]) / 2;
+    const shift = centerX - mid;
+    for (let i = 0; i < xs.length; i++) xs[i] += shift;
+
     ch.forEach((c, i) => place(c, xs[i], childY));
   };
 
   const rootNode = nodeMap.get(rootId);
   if (rootNode) {
     calcBounds(rootNode);
+    // 根固定在 startX：其子节点行会整体平移居中到根下方，根自身不再被重定位，
+    // 因此根的世界坐标恒定，不再随整棵树的宽度来回漂移。
     place(rootNode, startX, startY);
-
-    const rootCh = rootNode.children || [];
-    if (rootCh.length > 0) {
-      let minX = Infinity, maxX = -Infinity;
-      for (const ch of rootCh) {
-        const chPos = positions.get(ch.id);
-        if (!chPos) continue;
-        const chSz = getNodeSize(ch);
-        const chCenterX = chPos.x + chSz.width / 2;
-        const left = chCenterX - (subL.get(ch.id) || chSz.width / 2);
-        const right = chCenterX + (subR.get(ch.id) || chSz.width / 2);
-        minX = Math.min(minX, left);
-        maxX = Math.max(maxX, right);
-      }
-      if (minX < Infinity) {
-        const rootMid = (minX + maxX) / 2;
-        const rootSz = getNodeSize(rootNode);
-        positions.set(rootNode.id, { x: rootMid - rootSz.width / 2, y: startY });
-      }
-    }
   }
 
   return positions;
@@ -466,7 +457,11 @@ export default function MindMap({ selectedNode, setSelectedNode, clearSelectedNo
     });
     setExpandedNodeIds(prev => {
       const next = new Set(prev);
-      next.add(nodeId);
+      // 全部展开后，每个「有子节点」的节点都应处于展开态 → 各自显示折叠按钮，
+      // 而不是只有被点击的节点能折叠整棵子树。descIds 已含 nodeId 自身。
+      for (const id of descIds) {
+        if (map.get(id)?.children?.length) next.add(id);
+      }
       return next;
     });
     if (node) setSelectedNode({ id: nodeId, name: node.name });
