@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Arborweft 标识（小尺寸）</title>
+  <desc id="desc">深色圆角方形背景上，加粗的根—枝—叶树形符号，节点为实心点，专用于 16–32px 小尺寸。</desc>
+  <rect width="512" height="512" rx="112" fill="#0B0B0C"/>
+  <rect x="1" y="1" width="510" height="510" rx="111" fill="none" stroke="#26282D" stroke-width="2"/>
+  <g fill="none" stroke="#3FE0A0" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 128 V196"/>
+    <path d="M256 196 C256 226 160 222 160 262"/>
+    <path d="M256 196 C256 226 352 222 352 262"/>
+    <path d="M160 262 C160 298 112 304 112 362"/>
+    <path d="M160 262 C160 298 206 296 206 362"/>
+    <path d="M352 262 C352 298 306 296 306 362"/>
+    <path d="M352 262 C352 298 400 304 400 362"/>
+  </g>
+  <circle cx="256" cy="196" r="12" fill="#3FE0A0"/>
+  <circle cx="112" cy="362" r="16" fill="#3FE0A0"/>
+  <circle cx="206" cy="362" r="16" fill="#3FE0A0"/>
+  <circle cx="306" cy="362" r="16" fill="#3FE0A0"/>
+  <circle cx="400" cy="362" r="16" fill="#3FE0A0"/>
+  <circle cx="160" cy="262" r="18" fill="#3FE0A0"/>
+  <circle cx="352" cy="262" r="18" fill="#3FE0A0"/>
+  <circle cx="256" cy="128" r="22" fill="#3FE0A0"/>
+</svg>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useLicense } from '../../contexts/LicenseContext';
-import { Crown, CreditCard, RefreshCw, X } from 'lucide-react';
+import { CreditCard, RefreshCw, X } from 'lucide-react';
+import markUrl from '@/assets/arborweft-mark.svg';
 
 const Paywall = ({ onClose, compact = false }) => {
   const { licenseState, refreshState } = useLicense();
@@ -150,19 +151,13 @@ const Paywall = ({ onClose, compact = false }) => {
       )}
 
       {/* Logo */}
-      <div style={{
-        width: '80px',
-        height: '80px',
-        margin: '0 auto 24px',
-        background: 'var(--primary)',
-        color: 'var(--primary-foreground)',
-        borderRadius: '16px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}>
-        <Crown size={48} />
-      </div>
+      <img
+        src={markUrl}
+        width={80}
+        height={80}
+        alt="Arborweft"
+        style={{ display: 'block', margin: '0 auto 24px' }}
+      />
 
       {/* Title */}
       <h1 style={{
