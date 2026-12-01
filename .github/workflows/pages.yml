@@ -1,4 +1,4 @@
-name: Pages
+name: Deploy to Cloudflare Pages
 
 on:
   push:
@@ -11,15 +11,13 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: cloudflare-pages
   cancel-in-progress: true
 
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -36,11 +34,6 @@ jobs:
       - name: Install workspace dependencies
         run: pnpm install --ignore-scripts
 
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
       - name: Sync latest release metadata
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -49,21 +42,14 @@ jobs:
 
       - name: Build website
         env:
-          SITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          # Cloudflare Pages 默认部署在根路径 /，与 GitHub Pages 的 /仓库名/ 不同
+          SITE_BASE_PATH: /
         run: pnpm --filter website run build
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Publish to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
         with:
-          path: website/dist
-
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # 请将下方 my-website 替换为你第一步在 Cloudflare 创建的实际项目名
+          command: pages deploy website/dist --project-name=arborweft
