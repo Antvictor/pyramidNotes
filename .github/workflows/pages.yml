@@ -45,11 +45,9 @@ jobs:
           # Cloudflare Pages 默认部署在根路径 /，与 GitHub Pages 的 /仓库名/ 不同
           SITE_BASE_PATH: /
         run: pnpm --filter website run build
-
       - name: Publish to Cloudflare Pages
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          # 请将下方 my-website 替换为你第一步在 Cloudflare 创建的实际项目名
-          command: pages deploy website/dist --project-name=arborweft
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        # 记得把 my-website 替换为你实际的项目名
+        run: npx wrangler@3 pages deploy website/dist --project-name=arborweft
