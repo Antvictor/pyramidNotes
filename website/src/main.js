@@ -486,7 +486,7 @@ function preloadDemoMedia(steps) {
     }
 
     const image = new Image()
-    image.src = resolveMediaPath(step.src)
+    image.src = initialMediaSrc(step)
   }
 }
 
