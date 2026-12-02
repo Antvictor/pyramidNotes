@@ -460,6 +460,110 @@ button,
   aspect-ratio: 16 / 10;
 }
 
+.hero-tree-frame {
+  margin: 0;
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+}
+
+.hero-tree {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 28px;
+  --tree-canvas: #0b0b0c;
+  --tree-border: #26282d;
+  --tree-line: #33363c;
+  --tree-accent: #3fe0a0;
+  --tree-node: #1c1d21;
+  --tree-node-stroke: #2e3138;
+  --tree-text: #e8e9ea;
+  --tree-muted: #9a9da3;
+}
+
+:root[data-theme="light"] .hero-tree {
+  --tree-canvas: #faf8f4;
+  --tree-border: #e2ddd3;
+  --tree-line: #c9c4b8;
+  --tree-accent: #2c795a;
+  --tree-node: #ffffff;
+  --tree-node-stroke: #ddd8ce;
+  --tree-text: #43483f;
+  --tree-muted: #87877c;
+}
+
+.hero-tree-canvas {
+  fill: var(--tree-canvas);
+}
+
+.hero-tree-border {
+  fill: none;
+  stroke: var(--tree-border);
+  stroke-width: 2;
+}
+
+.hero-tree-line {
+  fill: none;
+  stroke: var(--tree-line);
+  stroke-width: 1;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: hero-tree-draw 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hero-tree-line-accent {
+  stroke: var(--tree-accent);
+  stroke-width: 1.4;
+}
+
+.hero-tree-node {
+  opacity: 0;
+  animation: hero-tree-pop 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hero-tree-node rect {
+  fill: var(--tree-node);
+  stroke: var(--tree-node-stroke);
+}
+
+.hero-tree-node.is-accent rect {
+  stroke: var(--tree-accent);
+  stroke-width: 1.4;
+}
+
+.hero-tree-halo {
+  fill: none;
+  stroke: var(--tree-accent);
+  stroke-opacity: 0.16;
+  opacity: 0;
+  animation: hero-tree-halo 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hero-tree-label {
+  fill: var(--tree-text);
+}
+
+.hero-tree-count {
+  fill: var(--tree-muted);
+}
+
+@keyframes hero-tree-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes hero-tree-pop {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes hero-tree-halo {
+  0% { opacity: 0; }
+  45% { opacity: 1; }
+  100% { opacity: 0.7; }
+}
+
 .media-caption {
   display: grid;
   gap: 6px;
@@ -996,5 +1100,18 @@ button,
     scroll-behavior: auto !important;
     transition: none !important;
     animation: none !important;
+  }
+
+  .hero-tree-line {
+    stroke-dashoffset: 0;
+  }
+
+  .hero-tree-node {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-tree-halo {
+    opacity: 0.7;
   }
 }

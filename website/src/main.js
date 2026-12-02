@@ -193,15 +193,86 @@ function renderStoryMedia(media, eager = false, zoom = null) {
   return `<img src="${initialMediaSrc(media)}" data-media-dark="${resolveMediaPath(media.srcDark || media.src)}" data-media-light="${resolveMediaPath(media.srcLight || media.src || media.srcDark)}" alt="${escapeHtml(media.alt)}" loading="${eager ? 'eager' : 'lazy'}"${zoomStyle} />`
 }
 
-function renderHeroMedia(content) {
-  const workflow = content.media.workflow
-  const dark = resolveMediaPath(workflow.gifSrcDark || workflow.gifSrc)
-  const light = resolveMediaPath(workflow.gifSrcLight || workflow.gifSrc || workflow.gifSrcDark)
-  const initial = resolveInitialTheme() === 'dark' ? dark : light
+const HERO_TREE_LINES = [
+  { d: 'M320 75 H120 V108', delay: 0.68, duration: 0.46 },
+  { d: 'M320 75 H520 V108', delay: 0.68, duration: 0.46 },
+  { d: 'M120 142 V173', delay: 1.14, duration: 0.34 },
+  { d: 'M120 173 H65 V204', delay: 1.46, duration: 0.5 },
+  { d: 'M120 173 H172 V204', delay: 1.46, duration: 0.5 },
+  { d: 'M320 173 H262 V204', delay: 1.46, duration: 0.5 },
+  { d: 'M320 173 H346 V204', delay: 1.46, duration: 0.5 },
+  { d: 'M520 142 V173', delay: 1.14, duration: 0.34 },
+  { d: 'M430 236 V267', delay: 1.96, duration: 0.32 },
+  { d: 'M430 267 H376 V298', delay: 2.28, duration: 0.46 },
+  { d: 'M430 267 H486 V298', delay: 2.28, duration: 0.46 },
+  { d: 'M520 173 H548 V204', delay: 1.46, duration: 0.5 },
+]
+
+const HERO_TREE_ACCENT_LINES = [
+  { d: 'M320 42 V75', delay: 0.2, duration: 0.5 },
+  { d: 'M320 75 V108', delay: 0.68, duration: 0.46 },
+  { d: 'M320 142 V173', delay: 1.14, duration: 0.34 },
+  { d: 'M320 173 H430 V204', delay: 1.46, duration: 0.5 },
+]
+
+const HERO_TREE_NODES = [
+  { labelKey: 'root', countKey: 'root', x: 260, y: 8, width: 120, height: 34, fontSize: 12.5, delay: 0.2 },
+  { labelKey: 'explore', countKey: 'explore', x: 68, y: 108, width: 104, height: 34, fontSize: 12.5, delay: 1.16 },
+  { labelKey: 'domains', countKey: 'domains', x: 268, y: 108, width: 104, height: 34, fontSize: 12.5, delay: 1.2 },
+  { labelKey: 'cloud', countKey: 'cloud', x: 464, y: 108, width: 112, height: 34, fontSize: 12.5, delay: 1.24 },
+  { labelKey: 'reading', x: 19, y: 204, width: 92, height: 32, fontSize: 11.5, delay: 1.98 },
+  { labelKey: 'excerpts', x: 136, y: 204, width: 72, height: 32, fontSize: 11.5, delay: 2.02 },
+  { labelKey: 'health', x: 226, y: 204, width: 72, height: 32, fontSize: 11.5, delay: 2.06 },
+  { labelKey: 'wealth', x: 310, y: 204, width: 72, height: 32, fontSize: 11.5, delay: 2.1 },
+  { labelKey: 'cognition', x: 394, y: 204, width: 72, height: 32, fontSize: 11.5, delay: 2.14, accent: true, haloDelay: 2.24 },
+  { labelKey: 'paths', x: 510, y: 204, width: 76, height: 32, fontSize: 11.5, delay: 2.18 },
+  { labelKey: 'noteMethod', x: 328, y: 298, width: 96, height: 28, fontSize: 11, delay: 2.76 },
+  { labelKey: 'library', x: 440, y: 298, width: 92, height: 28, fontSize: 11, delay: 2.8 },
+]
+
+function renderHeroTreeLine(line, accent = false) {
+  const className = accent ? 'hero-tree-line hero-tree-line-accent' : 'hero-tree-line'
+  return `<path class="${className}" pathLength="1" d="${line.d}" style="animation-delay:${line.delay}s;animation-duration:${line.duration}s" />`
+}
+
+function renderHeroTreeNode(node, tree) {
+  const label = escapeHtml(tree.labels[node.labelKey])
+  const count = node.countKey ? tree.counts[node.countKey] : null
+  const centerX = node.x + node.width / 2
+  const centerY = node.y + node.height / 2
+  const halo = node.accent
+    ? `<rect class="hero-tree-halo" x="${node.x - 5}" y="${node.y - 5}" width="${node.width + 10}" height="${node.height + 10}" rx="14" style="animation-delay:${node.haloDelay}s" />`
+    : ''
+
+  return `
+    ${halo}
+    <g class="hero-tree-node${node.accent ? ' is-accent' : ''}" style="animation-delay:${node.delay}s">
+      <rect x="${node.x}" y="${node.y}" width="${node.width}" height="${node.height}" rx="9" />
+      <text class="hero-tree-label" x="${centerX}" y="${centerY}" text-anchor="middle" dominant-baseline="middle" font-size="${node.fontSize}">${label}</text>
+      ${count === null ? '' : `<text class="hero-tree-count" x="${node.x + node.width - 10}" y="${centerY}" text-anchor="end" dominant-baseline="middle" font-size="10">${count}</text>`}
+    </g>
+  `
+}
+
+function renderHeroTree(content) {
+  const tree = content.home.tree
+
   return `
     <section class="hero-visual">
-      <figure class="media-frame hero-media-frame">
-        <img src="${initial}" data-media-dark="${dark}" data-media-light="${light}" alt="${escapeHtml(workflow.gifAlt)}" loading="eager" />
+      <figure class="hero-tree-frame">
+        <svg class="hero-tree" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="${escapeHtml(tree.ariaLabel)}">
+          <rect class="hero-tree-canvas" width="640" height="400" rx="28" />
+          <rect class="hero-tree-border" x="1" y="1" width="638" height="398" rx="27" />
+          <g transform="translate(0 34)">
+            <g>
+              ${HERO_TREE_LINES.map((line) => renderHeroTreeLine(line)).join('')}
+            </g>
+            <g>
+              ${HERO_TREE_ACCENT_LINES.map((line) => renderHeroTreeLine(line, true)).join('')}
+            </g>
+            ${HERO_TREE_NODES.map((node) => renderHeroTreeNode(node, tree)).join('')}
+          </g>
+        </svg>
       </figure>
     </section>
   `
@@ -239,7 +310,7 @@ function renderHome(content, route) {
           <a class="button-link secondary" href="${pageHref(route.locale, 'features', route.root)}">${home.secondaryCta}</a>
         </div>
       </div>
-      ${renderHeroMedia(content)}
+      ${renderHeroTree(content)}
     </section>
     <section class="section-stack home-points">
       <div class="section-grid info-grid home-cards">
