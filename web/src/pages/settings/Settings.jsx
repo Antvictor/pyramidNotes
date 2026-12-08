@@ -25,6 +25,7 @@ const Settings = () => {
     nodeDisplayMode: "simple",
     nodeNameTruncate: false,
     nodeWidth: 140,
+    defaultExpandLevels: 3,
     deleteMode: "trash",
     trashRetentionDays: 30,
   });
@@ -117,6 +118,10 @@ const Settings = () => {
   const handleNodeWidthChange = async (num) => {
     setSettings((prev) => ({ ...prev, nodeWidth: num }));
     await window.api.saveSettings({ nodeWidth: num });
+  };
+  const handleDefaultExpandLevelsChange = async (num) => {
+    setSettings((prev) => ({ ...prev, defaultExpandLevels: num }));
+    await window.api.saveSettings({ defaultExpandLevels: num });
   };
 
   const handleEditorWidthModeChange = async (value) => {
@@ -363,6 +368,32 @@ const Settings = () => {
                 </button>
               ))}
             </div>
+          </div>
+
+          <div style={rowStyle}>
+            <div>
+              <span style={labelStyle}>{t("settings.defaultExpandLevels.label")}</span>
+              <div style={{ color: "var(--text-secondary)", fontSize: 12, marginTop: 2 }}>
+                {t("settings.defaultExpandLevels.hint")}
+              </div>
+            </div>
+            <NumberField
+              min={2}
+              max={6}
+              fallback={3}
+              value={settings.defaultExpandLevels ?? 3}
+              onCommit={handleDefaultExpandLevelsChange}
+              style={{
+                width: 56,
+                padding: "4px 8px",
+                borderRadius: 6,
+                border: "1px solid var(--border)",
+                background: "var(--bg-primary)",
+                color: "var(--text-primary)",
+                fontSize: 14,
+                textAlign: "center",
+              }}
+            />
           </div>
 
           <div style={rowStyle}>

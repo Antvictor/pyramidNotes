@@ -9,6 +9,7 @@ interface PyramidSettings {
   systemFontSize?: number;
   noteFontSize?: number;
   nodeSpacing?: 'compact' | 'normal' | 'loose';
+  defaultExpandLevels?: number;
   editorWidthMode?: 'constrained' | 'expanded';
   plugins?: Record<string, boolean>;
 }

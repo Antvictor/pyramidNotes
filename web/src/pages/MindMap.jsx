@@ -24,7 +24,7 @@ import "@xyflow/react/dist/style.css";
 // 自定义节点组件
 import NodeCustom from "./note/NodeCustom";
 import db, { NOTE_LIST_COLUMNS } from "./db/db"
-import { computeAncestorChain, collectExpandedChildren, needsSortBump, canSwapNodes, applySwapSorts, filterSiblingsByName, collectVisibleIdsToDepth } from "./treeUtils";
+import { computeAncestorChain, collectExpandedChildren, needsSortBump, canSwapNodes, applySwapSorts, filterSiblingsByName, collectVisibleIdsToDepth, collectExpandedFromVisible } from "./treeUtils";
 import { getNavigationTargets } from "./nodeNavigation";
 import { getActiveEdgeIds } from "./mindMapEdges";
 import {
@@ -338,6 +338,7 @@ export default function MindMap({ selectedNode, setSelectedNode, clearSelectedNo
   const [nodeDisplayMode, setNodeDisplayMode] = useState(layoutSettingsCache?.nodeDisplayMode ?? 'simple');
   const [nodeNameTruncate, setNodeNameTruncate] = useState(layoutSettingsCache?.nodeNameTruncate ?? false);
   const [nodeWidth, setNodeWidth] = useState(layoutSettingsCache?.nodeWidth ?? 140);
+  const [defaultExpandLevels, setDefaultExpandLevels] = useState(null);
   const [colorPicker, setColorPicker] = useState({ show: false, x: 0, y: 0, nodeId: null });
   const [recoverTarget, setRecoverTarget] = useState(null);
   const [createError, setCreateError] = useState(false);
@@ -555,9 +556,10 @@ export default function MindMap({ selectedNode, setSelectedNode, clearSelectedNo
     setRecoverTarget(null);
   }, [recoverTarget]);
 
-  // 首次加载或聚焦切换时加载前三层；数据变更/导航返回不重置
+  // 首次加载或聚焦切换时加载默认层数；数据变更/导航返回不重置
   useEffect(() => {
     if (!allNotesNodeMap || !notesData) return;
+    if (defaultExpandLevels == null) return; // 等设置加载完，避免用错层数初始化
     if (initializedFocusId === focusNodeId) return;
 
     const effectiveRootId = focusNodeId === '1'
@@ -571,13 +573,17 @@ export default function MindMap({ selectedNode, setSelectedNode, clearSelectedNo
       pool = notesData.filter(n => subtreeIds.has(n.id));
     }
 
+    // 默认展开 N 层（根为第 1 层，含根）；工具入参是"根以下的层数"，故为 N-1
+    const maxDepth = Math.max(0, defaultExpandLevels - 1);
     // 与 displayedNotes 首帧分支同源，保证初始化前后可见集合完全一致
-    const ids = collectVisibleIdsToDepth(pool, effectiveRootId, 2);
+    const ids = collectVisibleIdsToDepth(pool, effectiveRootId, maxDepth);
+    // 可见集合反推展开集合：有已加载子节点的节点即展开态，修复"子节点可见却显示折叠"
+    const expanded = collectExpandedFromVisible(ids, allNotesNodeMap);
 
     setInitializedFocusId(focusNodeId);
     setLoadedNodeIds(ids);
-    setExpandedNodeIds(new Set());
-  }, [allNotesNodeMap, focusNodeId, initializedFocusId, notesData]);
+    setExpandedNodeIds(expanded);
+  }, [allNotesNodeMap, focusNodeId, initializedFocusId, notesData, defaultExpandLevels]);
 
   const clickTimerRef = useRef(null);
   const lastClickRef = useRef(null);
@@ -850,8 +856,11 @@ export default function MindMap({ selectedNode, setSelectedNode, clearSelectedNo
         setNodeDisplayMode(layout.nodeDisplayMode);
         setNodeNameTruncate(layout.nodeNameTruncate);
         setNodeWidth(layout.nodeWidth);
+        setDefaultExpandLevels(s?.defaultExpandLevels ?? 3);
         if (s?.deleteMode) setDeleteMode(s.deleteMode);
-      });
+      }).catch(() => setDefaultExpandLevels(3)); // 读取失败也要放行初始化，用默认 3 层
+    } else {
+      setDefaultExpandLevels(3); // 无 IPC（如浏览器开发）也放行初始化
     }
     // 首帧：若有缓存先立即渲染，避免返回脑图时的空白闪屏
     if (notesDataCache) setNotesData(notesDataCache);
@@ -982,6 +991,9 @@ export default function MindMap({ selectedNode, setSelectedNode, clearSelectedNo
       if (newSettings.nodeWidth) {
         setNodeWidth(newSettings.nodeWidth);
       }
+      if (newSettings.defaultExpandLevels !== undefined) {
+        setDefaultExpandLevels(newSettings.defaultExpandLevels);
+      }
       // 同步布局设置缓存，保证下次从编辑器返回时首帧即用最新值
       layoutSettingsCache = {
         nodeSpacing: newSettings.nodeSpacing ?? layoutSettingsCache?.nodeSpacing ?? 'normal',
@@ -1026,18 +1038,19 @@ export default function MindMap({ selectedNode, setSelectedNode, clearSelectedNo
     }
 
     // loadedNodeIds 为空 = 首次加载（初始化 effect 还没跑）。
-    // 直接按「聚焦根 + 前三层」过滤，避免先把全图布局挂载一遍再收缩；
+    // 直接按「聚焦根 + 默认层数」过滤，避免先把全图布局挂载一遍再收缩；
     // 找不到根时保留旧兜底（下方 effect 会建根并收编孤儿）。
     if (loadedNodeIds.size === 0) {
       const rootId = focusNodeId === '1'
         ? notesData.find(n => n.top === '0')?.id
         : focusNodeId;
-      const initial = collectVisibleIdsToDepth(pool, rootId, 2);
+      const levels = defaultExpandLevels ?? 3; // 设置未加载时兜底 3 层，与初始化同源
+      const initial = collectVisibleIdsToDepth(pool, rootId, Math.max(0, levels - 1));
       return initial.size > 0 ? pool.filter(n => initial.has(n.id)) : pool;
     }
 
     return pool.filter(n => loadedNodeIds.has(n.id));
-  }, [notesData, focusNodeId, loadedNodeIds, allNotesNodeMap]);
+  }, [notesData, focusNodeId, loadedNodeIds, allNotesNodeMap, defaultExpandLevels]);
 
   // 添加连接
   useEffect(() => {
@@ -1093,6 +1106,9 @@ export default function MindMap({ selectedNode, setSelectedNode, clearSelectedNo
     const posMap = layoutTree(displayedNotes, rootId, 50, 50, measuredSizesCache, preset, { nameTruncate: nodeNameTruncate, displayMode: nodeDisplayMode, nodeWidth });
 
     const displayedIds = new Set(displayedNotes.map(n => n.id));
+    // 展开态以「可见集合」为准：有直接子节点显示 ⇒ 展开。首帧即可正确，
+    // 避免依赖 init effect 后填的 expandedNodeIds 导致"先折叠再翻展开"的闪现。
+    const expandedByVisible = collectExpandedFromVisible(displayedIds, allNotesNodeMap);
     const descCountMap = new Map();
     const hiddenChildrenMap = new Map();
 
@@ -1117,7 +1133,7 @@ export default function MindMap({ selectedNode, setSelectedNode, clearSelectedNo
           descendantCount,
           hasHiddenChildren: hiddenChildrenMap.get(n.id) || false,
           // 无后代时不再显示折叠按钮（如源父节点被移走最后一个子节点）
-          isExpanded: descendantCount > 0 && expandedNodeIds.has(n.id),
+          isExpanded: descendantCount > 0 && expandedByVisible.has(n.id),
           // 选中态与语言写进 data：让 NodeCustom 的 memo 能正确失效，
           // 而不是靠订阅 context（那样任何选中变化都会重渲染整图）
           isSelected: selectedNodeId === n.id,

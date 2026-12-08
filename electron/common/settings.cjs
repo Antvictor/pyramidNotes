@@ -44,6 +44,7 @@ const DEFAULT_SETTINGS = {
   nodeDisplayMode: 'simple',      // 'simple' | 'rich'
   nodeNameTruncate: false,
   nodeWidth: 140,                 // 节点卡片固定宽度（px），同时驱动换行估算与省略截断
+  defaultExpandLevels: 3,         // 打开脑图默认展开层数（含根为第 1 层），2–6
   plugins: { tasks: true },
   deleteMode: 'trash',        // 'trash' | 'systemTrash' | 'permanent'
   trashRetentionDays: 30,

@@ -56,6 +56,22 @@ export function filterSiblingsByName(siblings, keyword) {
   return siblings.filter((s) => String(s.name || "").toLowerCase().includes(kw));
 }
 
+// 可见集合反推展开集合：节点「展开」⇔ 至少一个直接子节点也在可见集合内
+// （有子节点已加载显示 → 该节点必须处于展开态）。用于让已显示子节点的节点
+// 正确呈现为展开，避免"子节点可见却显示折叠、需先展开再折叠"。
+export function collectExpandedFromVisible(visibleIds, nodeMap) {
+  const expanded = new Set();
+  if (!visibleIds || !nodeMap) return expanded;
+  for (const id of visibleIds) {
+    const node = nodeMap.get(id);
+    if (!node) continue;
+    for (const child of node.children || []) {
+      if (visibleIds.has(child.id)) { expanded.add(id); break; }
+    }
+  }
+  return expanded;
+}
+
 // 从 rootId 出发、最多 maxDepth 层的可见 id 集合（含 root）。
 // 首帧渲染与初始化 effect 共用，保证「首帧可见集合 == 初始化后集合」；
 // 不可达节点（父不存在或不在传入集合内）不计入。

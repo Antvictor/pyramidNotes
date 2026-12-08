@@ -222,6 +222,10 @@ const zhCN = {
       label: '节点宽度',
       hint: '节点卡片固定宽度，同时影响名称换行与省略截断（px）',
     },
+    defaultExpandLevels: {
+      label: '默认展开层数',
+      hint: '打开脑图时默认展开的层级数（含根节点），支持 2–6 层',
+    },
     editorWidthMode: {
       label: '编辑器边栏',
       hint: '限制：编辑器宽度受限，窗口变大时宽度不变，窗口变小时跟随缩小；放开：编辑器宽度跟随窗口全宽',

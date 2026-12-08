@@ -222,6 +222,10 @@ const en = {
       label: 'Node width',
       hint: 'Fixed width of node cards; affects name wrapping and ellipsis truncation (px)',
     },
+    defaultExpandLevels: {
+      label: 'Default expanded levels',
+      hint: 'Levels expanded by default when opening the map (including the root), 2–6',
+    },
     editorWidthMode: {
       label: 'Editor width',
       hint: 'Constrained: fixed editor width; Expanded: editor width follows the full window',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeAncestorChain, collectExpandedChildren, needsSortBump, canSwapNodes, applySwapSorts, filterSiblingsByName, collectVisibleIdsToDepth } from "./treeUtils.js";
+import { computeAncestorChain, collectExpandedChildren, needsSortBump, canSwapNodes, applySwapSorts, filterSiblingsByName, collectVisibleIdsToDepth, collectExpandedFromVisible } from "./treeUtils.js";
 
 function map(nodes) {
   const m = new Map();
@@ -195,5 +195,65 @@ describe("collectVisibleIdsToDepth", () => {
     expect(collectVisibleIdsToDepth(null, "r").size).toBe(0);
     expect(collectVisibleIdsToDepth([{ id: "x", top: "y" }, { id: "y", top: "x" }], "x", 5))
       .toEqual(new Set(["x", "y"]));
+  });
+});
+
+describe("collectExpandedFromVisible", () => {
+  // 构建带 children 的 nodeMap（collectExpandedFromVisible 依赖 children）
+  function buildMap(nodes) {
+    const m = new Map();
+    for (const n of nodes) m.set(n.id, { ...n, children: [] });
+    for (const n of nodes) {
+      if (n.top && n.top !== "0" && m.has(n.top)) m.get(n.top).children.push(m.get(n.id));
+    }
+    return m;
+  }
+
+  const tree = [
+    { id: "r", top: "0" },
+    { id: "a", top: "r" },
+    { id: "b", top: "r" },
+    { id: "a1", top: "a" },
+    { id: "a2", top: "a" },
+    { id: "a11", top: "a1" },
+  ];
+
+  it("marks a node expanded when at least one child is visible", () => {
+    const map = buildMap(tree);
+    expect([...collectExpandedFromVisible(new Set(["r", "a", "b"]), map)].sort())
+      .toEqual(["r"]);
+  });
+
+  it("does not mark leaf nodes", () => {
+    const map = buildMap(tree);
+    expect(collectExpandedFromVisible(new Set(["r", "a", "b", "a1", "a2"]), map).has("a1")).toBe(false);
+  });
+
+  it("does not mark a node whose children are not visible", () => {
+    const map = buildMap(tree);
+    // a1 可见但其子 a11 不可见 → a1 不展开
+    const set = new Set(["r", "a", "b", "a1", "a2"]);
+    expect(collectExpandedFromVisible(set, map).has("a1")).toBe(false);
+  });
+
+  it("merges across multiple parents without duplicates", () => {
+    const map = buildMap(tree);
+    const expanded = collectExpandedFromVisible(new Set(["r", "a", "b", "a1", "a2"]), map);
+    expect(expanded.size).toBe(2); // 只有 r、a
+  });
+
+  it("handles null / empty inputs", () => {
+    expect(collectExpandedFromVisible(null, new Map()).size).toBe(0);
+    expect(collectExpandedFromVisible(new Set(), new Map()).size).toBe(0);
+    expect(collectExpandedFromVisible(new Set(["x"]), null).size).toBe(0);
+  });
+
+  it("regression: two visible levels mark layer-2 parents expanded", () => {
+    // 可见集 = 根 + 根下 2 层（共 3 层，对应默认展开层数 3）
+    const map = buildMap(tree);
+    const visible = collectVisibleIdsToDepth(tree, "r", 2); // {r,a,b,a1,a2}
+    const expanded = collectExpandedFromVisible(visible, map);
+    // r 与 a（第二层）都有可见子节点 → 展开；a1 的子 a11 在第 4 层不可见 → 不展开
+    expect([...expanded].sort()).toEqual(["a", "r"]);
   });
 });
