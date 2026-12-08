@@ -34,6 +34,31 @@ function makeEditor() {
   });
 }
 
+function bulletDoc() {
+  return {
+    type: "doc",
+    content: [
+      {
+        type: "bulletList",
+        content: ["a", "b"].map((text) => ({
+          type: "listItem",
+          content: [{ type: "paragraph", content: [{ type: "text", text }] }],
+        })),
+      },
+    ],
+  };
+}
+
+function makeBulletEditor() {
+  return new Editor({
+    extensions: [
+      StarterKit.configure({ code: false, codeBlock: false, hardBreak: false }),
+      TabIndentation,
+    ],
+    content: bulletDoc(),
+  });
+}
+
 function placeInText(editor: Editor, text: string) {
   let pos = -1;
   editor.state.doc.descendants((node, p) => {
@@ -83,6 +108,36 @@ describe("tabIndentation inside task items", () => {
     placeInText(editor, "b");
     expect(pressKey(editor, "Tab", true)).toBe(true);
     expect(editor.state.doc.firstChild!.childCount).toBe(2);
+    editor.destroy();
+  });
+});
+
+describe("tabIndentation inside plain lists", () => {
+  it("sinks the second list item under the first", () => {
+    const editor = makeBulletEditor();
+    placeInText(editor, "b");
+    expect(pressKey(editor, "Tab")).toBe(true);
+
+    const list = editor.state.doc.firstChild!;
+    expect(list.type.name).toBe("bulletList");
+    expect(list.childCount).toBe(1);
+    const first = list.firstChild!;
+    expect(first.type.name).toBe("listItem");
+    const nested = first.child(1);
+    expect(nested.type.name).toBe("bulletList");
+    expect(nested.firstChild!.firstChild!.textContent).toBe("b");
+    editor.destroy();
+  });
+
+  it("consumes Tab on the first item without changing structure (focus stays)", () => {
+    const editor = makeBulletEditor();
+    placeInText(editor, "a");
+    // 首项无法缩进：仍须被消费，否则焦点会落到浏览器/侧边栏
+    expect(pressKey(editor, "Tab")).toBe(true);
+
+    const list = editor.state.doc.firstChild!;
+    expect(list.childCount).toBe(2); // 仍是两个同级项
+    expect(editor.state.doc.textContent).toBe("ab"); // 未插入多余空格
     editor.destroy();
   });
 });
