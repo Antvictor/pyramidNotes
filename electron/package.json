@@ -1,7 +1,7 @@
 {
   "name": "arborweft",
   "private": true,
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Arborweft - Tree-structured Markdown notes",
   "author": "AntVictor",
   "type": "commonjs",
