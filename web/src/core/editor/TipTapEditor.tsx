@@ -4,7 +4,6 @@ import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent
 import { Extension, type AnyExtension } from "@tiptap/core";
 import { EditorProvider, Editor, useCurrentEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { Code } from "@tiptap/extension-code";
 import Image from "@tiptap/extension-image";
 import { Link } from "@tiptap/extension-link";
 import FindAndReplace from "@tiptap/extension-find-and-replace";
@@ -24,6 +23,7 @@ import { EnhancedCodeBlock } from "./extensions/enhancedCodeBlock";
 import { MathBlock, MathInline } from "./extensions/mathNodes";
 import { createTableExtensions } from "./extensions/tableExtensions";
 import { TabIndentation } from "./extensions/tabIndentation";
+import { MarkdownBold, MarkdownItalic, PasteMarkReset, MarkdownCode } from "./extensions/inlineMarks";
 import type { KeyBinding } from "./extensions/commands";
 import { isImageReference, sanitizeFileName } from "./extensions/attachmentUtils";
 import {
@@ -670,7 +670,7 @@ export default function TipTapEditor({
     transformCopiedText: false,
   }), []);
 
-  const starterKit = useMemo(() => StarterKit.configure({ code: false, codeBlock: false, hardBreak: false }), []);
+  const starterKit = useMemo(() => StarterKit.configure({ code: false, codeBlock: false, hardBreak: false, bold: false, italic: false }), []);
   const tableExtensions = useMemo(() => createTableExtensions(), []);
   const findAndReplace = useMemo(() => FindAndReplace.configure({
     searchDebounceMs: 0,
@@ -713,7 +713,7 @@ export default function TipTapEditor({
   );
 
   const extensions = useMemo(
-    () => [starterKit, ...tableExtensions, ...pluginExtensions, TabIndentation, Code, InlineCodePreview, EnhancedCodeBlock, MathInline, MathBlock, EmptyParagraphPreserver, link, internalNodeLink, internalNodeEmbed, internalImageEmbed, tiptapImage, completionExtension, InternalNodeTokenNormalizer, markdownExtension, findAndReplace],
+    () => [starterKit, ...tableExtensions, ...pluginExtensions, TabIndentation, MarkdownBold, MarkdownItalic, MarkdownCode, PasteMarkReset, InlineCodePreview, EnhancedCodeBlock, MathInline, MathBlock, EmptyParagraphPreserver, link, internalNodeLink, internalNodeEmbed, internalImageEmbed, tiptapImage, completionExtension, InternalNodeTokenNormalizer, markdownExtension, findAndReplace],
     [starterKit, tableExtensions, pluginExtensions, EmptyParagraphPreserver, link, internalNodeLink, internalNodeEmbed, internalImageEmbed, tiptapImage, completionExtension, markdownExtension, findAndReplace],
   );
 
@@ -917,14 +917,16 @@ export default function TipTapEditor({
         //    而 prosemirror 的实现是 `docView == null`，对存活编辑器也可能为真 → 会把所有编辑器快捷键挡死。
         if (!editor || !editor.commandManager) return true;
         switch (binding.action) {
+          // 加粗/斜体/行内代码只对「选中内容」生效：空光标按快捷键不进入切换模式，
+          // 继续输入仍为普通字（markdown 增强：选中后用快捷键，等价于加 **/*/`）。
           case "bold":
-            editor.chain().focus().toggleBold().run();
+            if (!editor.state.selection.empty) editor.chain().focus().toggleBold().run();
             return true;
           case "italic":
-            editor.chain().focus().toggleItalic().run();
+            if (!editor.state.selection.empty) editor.chain().focus().toggleItalic().run();
             return true;
           case "code":
-            editor.chain().focus().toggleCode().run();
+            if (!editor.state.selection.empty) editor.chain().focus().toggleCode().run();
             return true;
           case "heading1":
             editor.chain().focus().toggleHeading({ level: 1 }).run();
