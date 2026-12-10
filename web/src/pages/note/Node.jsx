@@ -45,7 +45,10 @@ const Note = ({ shortcuts }) => {
 
   // 进入编辑器立即展开（loading 也在同一容器内），不再等文件加载完成
   useEffect(() => {
-    if (leavingRef.current) return undefined;
+    // Note 在 /note/:id/:name 间切换时组件实例被复用（不重新挂载）。离开过一次后
+    // leavingRef 会永久为 true，导致后续 Esc 被离场守卫挡掉（引用/搜索跳转后 Esc 失效）。
+    // 进入（新建或切换）笔记时复位守卫，并照常播放入场动画。
+    leavingRef.current = false;
     setEditorAnim("enter");
     const timer = setTimeout(() => setEditorAnim(""), EDITOR_ENTER_MS);
     return () => clearTimeout(timer);
